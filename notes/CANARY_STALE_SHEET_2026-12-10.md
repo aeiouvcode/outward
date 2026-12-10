@@ -26,6 +26,13 @@ who taps restart in that window gets the old board's win on the fresh board.
   "7 arrows, not one wasted tap".
 - Blocked tap unchanged: hearts 3->2, miss 1, arrow red + bump, lost heart drawn.
 
+## Reachability
+This is not an exotic window. The win sheet lands 758 ms after the final tap at level 1
+and 1850 ms at level 100, and the restart button stays live the whole time, so "restart
+within a second or two of the last tap" is ordinary behaviour after fumbling a level,
+not a contrived interleaving. The cost of hitting it is the worst kind: a 3-star clear
+recorded for a board that was never played, in the progress the owner keeps.
+
 ## Change (one mechanism)
 S.gen increments in load(); load()'s L1 hint timer, and tapArrow()'s win, lose and
 heart-pop timers, capture the generation and no-op when it has moved on.

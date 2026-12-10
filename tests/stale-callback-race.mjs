@@ -17,6 +17,8 @@ const PORT = 18991, DBG = 19331;
 const OUT = process.argv[2] || '/tmp/race-out.json';
 const TAG = process.argv[3] || 'run';
 const ONLY = (process.argv[4] || 'race,control,hint,window,blocked').split(',');
+// optional 5th arg: run the same cases against a deployed URL instead of the local file
+const BASE = process.argv[5] || `http://127.0.0.1:${PORT}/index.html`;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 const MIME = {'.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.json': 'application/json'};
@@ -30,7 +32,7 @@ const server = http.createServer((req, res) => {
     res.end(b);
   });
 });
-await new Promise(r => server.listen(PORT, r));
+if (!process.argv[5]) await new Promise(r => server.listen(PORT, r));
 
 const chrome = spawn('/usr/bin/google-chrome', [
   '--headless=new', '--no-sandbox', '--disable-gpu', `--remote-debugging-port=${DBG}`,
@@ -86,7 +88,7 @@ await c.send('Emulation.setTouchEmulationEnabled', {enabled: true, maxTouchPoint
 
 async function openLevel(L, clearStorage) {
   if (clearStorage) { try { await c.ev('localStorage.clear()'); } catch {} }
-  await c.send('Page.navigate', {url: `http://127.0.0.1:${PORT}/index.html?level=${L}&skip`});
+  await c.send('Page.navigate', {url: `${BASE}?level=${L}&skip`});
   await waitFor(async () => await c.ev('!!(window.__outward && __outward.G && __outward.G.sn && __outward.G.sn.length)'));
   await sleep(300);
 }
@@ -139,7 +141,7 @@ const stateExpr = `(()=>{const S=__outward;const ls={};for(let i=0;i<localStorag
  winOn:document.getElementById('win').classList.contains('on'),winH:document.getElementById('winH').textContent,winP:document.getElementById('winP').textContent,
  loseOn:document.getElementById('lose').classList.contains('on'),tip:document.getElementById('tip').textContent,storage:ls}})()`;
 
-const res = {tag: TAG, metrics: '412x915 css @ DPR 2.625 (Pixel 6 portrait)', cases: {}};
+const res = {tag: TAG, base: BASE, metrics: '412x915 css @ DPR 2.625 (Pixel 6 portrait)', cases: {}};
 
 if (ONLY.includes('race')) {
   await openLevel(1, true);
@@ -241,9 +243,39 @@ if (ONLY.includes('blocked')) {
 
 res.logs = c.logs.slice(0, 40);
 res.logCount = c.logs.length;
+
+// expectations: the suite fails loudly instead of printing numbers for a human to read
+const failures = [];
+const chk = (cond, msg) => { if (!cond) failures.push(msg); };
+if (res.cases.race) {
+  const a = res.cases.race.after2200ms;
+  chk(a.winOn === false, 'race: win sheet shown on the restarted board');
+  chk(a.done === false, 'race: restarted board marked done');
+  chk(Object.keys(a.storage).length === 0, 'race: stars written for an unplayed board');
+  chk(a.moves === 0 && a.alive > 0, 'race: restarted board state changed');
+}
+if (res.cases.control) {
+  chk(res.cases.control.after.winOn === true, 'control: win sheet missing');
+  chk(res.cases.control.winDelayMs > 300 && res.cases.control.winDelayMs < 2500, 'control: win delay out of range');
+  chk(/arrows, /.test(res.cases.control.after.winP), 'control: win text wrong');
+  chk(res.cases.control.after.storage['outward2.stars'] === '{"1":3}', 'control: stars not recorded');
+}
+if (res.cases.hint) {
+  chk(res.cases.hint.hintOnsetAfterRestartMs >= 1200, 'hint: stale hint leaked into the restarted board');
+  chk(res.cases.hint.controlNoRestartOnsetMs > 1200 && res.cases.hint.controlNoRestartOnsetMs < 2200, 'hint: untouched control onset wrong');
+}
+if (res.cases.blocked) {
+  chk(res.cases.blocked.at120ms.hearts === res.cases.blocked.before.hearts - 1, 'blocked: heart not lost');
+  chk(res.cases.blocked.at1020ms.lostHearts >= 1, 'blocked: lost heart not drawn');
+  chk(res.cases.blocked.at1020ms.winOn === false && res.cases.blocked.at1020ms.loseOn === false, 'blocked: sheet appeared');
+}
+chk(!res.logs.some(l => l.level === 'error'), 'console/page errors: ' + JSON.stringify(res.logs.filter(l => l.level === 'error')));
+res.failures = failures;
+res.pass = failures.length === 0;
+
 fs.writeFileSync(OUT, JSON.stringify(res, null, 2) + '\n');
-console.log(JSON.stringify(res, null, 2));
+console.log(JSON.stringify({tag: res.tag, pass: res.pass, failures: res.failures, cases: Object.keys(res.cases)}, null, 2));
 c.ws.close();
 chrome.kill('SIGKILL');
 server.close();
-process.exit(0);
+process.exit(res.pass ? 0 : 1);

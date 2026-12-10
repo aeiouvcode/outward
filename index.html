@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7mnKG7t/SzUkqfTzsaSiwGtX/xF7pp+bRIvr/SeZijg='; style-src 'sha256-NWxdtdicOQJUDbz8HAbSkReTFz0woC1wX66e0TLKoPQ='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Wx7igaXT2j27HZOqtUzw1T3R6rHxGSSHivlJo+7ZYkk='; style-src 'sha256-NWxdtdicOQJUDbz8HAbSkReTFz0woC1wX66e0TLKoPQ='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#F3EBDD">
 <title>Outward</title>
@@ -217,7 +217,7 @@ function tapArrow(i){const G=S.G,s=G.sn[i];if(S.done||!s||!s.alive||s.moving||s.
  if(navigator.vibrate)try{navigator.vibrate([16,40,16])}catch(e){}
  const hv=S.hearts;setTimeout(()=>{if(gen!==S.gen)return;renderHearts();const el=$("hearts").children[hv];if(el){el.classList.add("pop");setTimeout(()=>el.classList.remove("pop"),300)}},150+b.k*25);kick();
  if(S.hearts<=0){S.done=true;setTimeout(()=>{if(gen===S.gen)$("lose").classList.add("on")},700)}}
-function win(){if(S.done)return;S.done=true;Snd.clear();const st=S.hearts>=S.maxH?3:S.hearts>=S.maxH-1?2:1;$("stars").innerHTML=[0,1,2].map(i=>STAR(i<st)).join("");const best=store.get("stars",{});best[S.L]=Math.max(best[S.L]||0,st);store.set("stars",best);
+function win(){if(S.done)return;const G=S.G;if(!(S.moves>0&&G&&G.sn.every(q=>!q.alive))){console.error("win() without a cleared board");return}S.done=true;Snd.clear();const st=S.hearts>=S.maxH?3:S.hearts>=S.maxH-1?2:1;$("stars").innerHTML=[0,1,2].map(i=>STAR(i<st)).join("");const best=store.get("stars",{});best[S.L]=Math.max(best[S.L]||0,st);store.set("stars",best);
  $("winH").textContent=st===3?"Clean clear":"Clear";$("winP").textContent=S.misses?S.moves+" arrows, "+S.misses+" blocked":S.moves+" arrows, not one wasted tap";setTimeout(()=>$("win").classList.add("on"),250)}
 function arrowAt(px,py){const G=S.G;const fx=(px-ox)/cell,fy=(py-oy)/cell;let best=-1,bd=.8;const x0=Math.floor(fx),y0=Math.floor(fy);
  for(let y=y0-1;y<=y0+1;y++)for(let x=x0-1;x<=x0+1;x++){if(x<0||y<0||x>=G.C||y>=G.R)continue;const o=G.own[y*G.C+x];if(o<0)continue;const d=Math.hypot(x+.5-fx,y+.5-fy);if(d<bd){bd=d;best=o}}return best}
