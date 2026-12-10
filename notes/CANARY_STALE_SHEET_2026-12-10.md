@@ -59,3 +59,16 @@ against https://aeiouvcode.github.io/outward/ after the deploy.
 - Blocked tap: hearts 3->2, miss 1, arrow red + bump, lost heart drawn at 1 s.
 - 0 console/CSP errors. Live page returns 200, 30,032 bytes, sha256 1db9031...a7e1,
   byte-identical to the branch tip, script-src sha256-Wx7iga...
+
+## Noise floor for this harness
+Measured on the shipped live build, identical configuration, three separate runs of the
+control case: win-sheet delay 794, 789 and 777 ms, a spread of 17 ms around ~785 ms.
+Verdict-level results are deterministic: the same case repeated gave the same state and
+the same stars in every run (3/3 pre-deploy, 5/5 post-deploy for the race case).
+
+What that means for the numbers above: the control delay is a single sample with a ~17 ms
+floor, so it carries no claim - the fix is not a timing change and none is asserted. The
+only timing effect reported here is the hint onset, 198 ms stale against ~1500 ms correct,
+a ~1350 ms difference, about eighty times the floor. If a future canary on this file
+reports a timing delta under ~50 ms, it has measured the instrument, not the game.
+
