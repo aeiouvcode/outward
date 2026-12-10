@@ -38,7 +38,7 @@ S.gen increments in load(); load()'s L1 hint timer, and tapArrow()'s win, lose a
 heart-pop timers, capture the generation and no-op when it has moved on.
 CSP script hash recomputed over the exact script element text.
 
-## Measured after (4/4 clean)
+## Measured after the generation guard (4/4 clean, one revision before the shipped build)
 - Race: done=false, no sheet, moves 0, 7 arrows alive, stars {} - nothing recorded.
 - Control unchanged: 791 ms, stars {"1":3}, "7 arrows, not one wasted tap".
 - Hint onset 1542 ms after the restart; untouched control 1511 ms.
@@ -46,3 +46,16 @@ CSP script hash recomputed over the exact script element text.
 - 0 console/CSP errors. Frames inspected at Pixel 6 portrait size.
 
 Scope: live build only; no generator, level, timing or visual change. Not deployed.
+
+## Shipped build, verified on the live URL (3ac2beb, deployed 2026-12-10)
+These are the numbers for the build the owner can open. The after-figures above came from
+the same harness one revision earlier, before the win() precondition was added; they are
+close but they are not the shipped build, so the shipped build was measured separately
+against https://aeiouvcode.github.io/outward/ after the deploy.
+- Race: restart 203 ms after the last tap leaves done=false, no sheet, moves 0, 7 arrows
+  alive, stars {} - nothing written.
+- Control win: sheet at 775 ms, "7 arrows, not one wasted tap", stars {"1":3}.
+- Hint onset after a restart: 1567 ms, against 1512 ms for an untouched board.
+- Blocked tap: hearts 3->2, miss 1, arrow red + bump, lost heart drawn at 1 s.
+- 0 console/CSP errors. Live page returns 200, 30,032 bytes, sha256 1db9031...a7e1,
+  byte-identical to the branch tip, script-src sha256-Wx7iga...
