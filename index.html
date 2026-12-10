@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Nq0Z19Pa4SK8jOqR/hvRK8yXJ+GsFpNz5RbiCoS/ffw='; style-src 'sha256-NWxdtdicOQJUDbz8HAbSkReTFz0woC1wX66e0TLKoPQ='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7mnKG7t/SzUkqfTzsaSiwGtX/xF7pp+bRIvr/SeZijg='; style-src 'sha256-NWxdtdicOQJUDbz8HAbSkReTFz0woC1wX66e0TLKoPQ='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#F3EBDD">
 <title>Outward</title>
@@ -160,7 +160,7 @@ function stuckSet(G){const own=Int16Array.from(G.own),alive=G.sn.map(()=>true);l
  const out=[];alive.forEach((a,i)=>{if(a)out.push(i)});return out}
 
 // ---------- state + rendering ----------
-const S={L:1,G:null,hearts:3,hints:3,done:false,moves:0,misses:0,grid:false,anim:[],hint:-1,guide:-1,flash:new Map(),preview:false};
+const S={L:1,G:null,hearts:3,hints:3,done:false,moves:0,misses:0,grid:false,anim:[],hint:-1,guide:-1,flash:new Map(),preview:false,gen:0};
 window.__outward=S;
 const cv=$("cv"),ctx=cv.getContext("2d");let cell=10,ox=0,oy=0,dpr=1;
 function layout(){if(!S.G)return;const m=cv.parentElement.getBoundingClientRect();const W=Math.max(100,m.width-4),H=Math.max(100,m.height-4);
@@ -194,17 +194,17 @@ let raf=0;function loop(){raf=0;const now=performance.now();let busy=false;
 const kick=()=>{if(!raf)raf=requestAnimationFrame(loop)};
 function renderHearts(){$("hearts").innerHTML=Array.from({length:S.maxH},(_,i)=>i).map(i=>i<S.hearts?HEART:HEART.replace("<svg",'<svg class="lost"')).join("")}
 function tips(){if(S.G&&S.G.tw)return TW[S.G.tw][2];return S.L===1?"Tap an arrow with a clear path. It slides out along its own line.":S.L===2?"Blocked arrows cost a heart. Hold an arrow to see its path.":S.L===3?"Everything interlocks. Find the ones that are free first.":""}
-function load(L){S.L=L;S.G=generate(L);applyTwist(S.G,L);S.gone=0;S.maxH=S.G.tw==="thin"?2:L<10?3:L<30?4:5;S.hearts=S.maxH;S.hints=3;S.done=false;S.moves=0;S.misses=0;S.anim=[];S.hint=-1;S.guide=-1;S.flash.clear();
+function load(L){const gen=++S.gen;S.L=L;S.G=generate(L);applyTwist(S.G,L);S.gone=0;S.maxH=S.G.tw==="thin"?2:L<10?3:L<30?4:5;S.hearts=S.maxH;S.hints=3;S.done=false;S.moves=0;S.misses=0;S.anim=[];S.hint=-1;S.guide=-1;S.flash.clear();
  $("lvl").textContent="Level "+L+(S.G.tw?" · "+TW[S.G.tw][0]:"");$("hintN").textContent=S.hints;$("tip").textContent=tips();renderHearts();layout();if(!S.preview)store.set("current",L);
  if(S.G.tw){const seen=store.get("tw",{});if(!seen[S.G.tw]){seen[S.G.tw]=1;store.set("tw",seen);$("twH").textContent=TW[S.G.tw][0];$("twP").textContent=TW[S.G.tw][1];$("twist").classList.add("on")}}
- if(L===1)setTimeout(()=>{if(S.L===1&&!S.moves)showHint(true)},1500)}
+ if(L===1)setTimeout(()=>{if(gen===S.gen&&S.L===1&&!S.moves)showHint(true)},1500)}
 function removable(){const G=S.G,o=[];G.sn.forEach((s,i)=>{if(s.alive&&!s.moving&&!s.frozen&&!blockerOf(G,i))o.push(i)});return o}
 S.removable=removable;
 function showHint(free){if(S.done)return;const r=removable();if(!r.length)return;if(!free){if(S.hints<=0)return;S.hints--;$("hintN").textContent=S.hints;$("hintBtn").classList.toggle("off",S.hints<=0)}
  // prefer the arrow that frees the most others
  let best=r[0],bs=-1;const G=S.G;for(const i of r){const save=G.sn[i].cells.slice();save.forEach(c=>G.own[c]=-1);G.sn[i].alive=false;const n=removable().length;G.sn[i].alive=true;save.forEach(c=>G.own[c]=i);if(n>bs){bs=n;best=i}}
  S.hint=best;Snd.hint();kick()}
-function tapArrow(i){const G=S.G,s=G.sn[i];if(S.done||!s||!s.alive||s.moving||s.bump)return;
+function tapArrow(i){const G=S.G,s=G.sn[i];if(S.done||!s||!s.alive||s.moving||s.bump)return;const gen=S.gen;
  if(s.frozen){s.bump={off:0,dist:.18,t0:performance.now(),dur:260};Snd.tick();$("tip").textContent="Frozen. It thaws after "+Math.max(1,3-S.gone)+" more arrow"+(3-S.gone===1?"":"s")+" leave.";kick();return}
  const b=blockerOf(G,i);
  if(!b&&s.shackle){s.shackle=false;S.flash.set(i,performance.now()+380);s.bump={off:0,dist:.3,t0:performance.now(),dur:300};Snd.tick();setTimeout(()=>Snd.tick(),90);if(S.hint===i)S.hint=-1;kick();return}
@@ -212,11 +212,11 @@ function tapArrow(i){const G=S.G,s=G.sn[i];if(S.done||!s||!s.alive||s.moving||s.
  if(!b){if(S.hint===i)S.hint=-1;if(S.guide===i)S.guide=-1;s.cells.forEach(c=>G.own[c]=-1);s.alive=false;s.moving=true;S.moves++;
   const h=s.cells[s.cells.length-1],x=h%G.C,y=(h/G.C)|0;const toEdge=s.dir===1?G.C-x:s.dir===3?x+1:s.dir===2?G.R-y:y+1;const total=toEdge+s.cells.length+1;
   S.anim.push({s,off:0,total,t0:performance.now(),dur:260+total*26});Snd.whoosh(s.cells.length);kick();
-  if(!G.sn.some(q=>q.alive))setTimeout(win,300+total*26);return}
+  if(!G.sn.some(q=>q.alive))setTimeout(()=>{if(gen===S.gen)win()},300+total*26);return}
  S.misses++;S.hearts--;s.red=true;s.bump={off:0,dist:Math.max(0,b.k-1)+.35,t0:performance.now(),dur:380+b.k*30};S.flash.set(b.o,performance.now()+160+b.k*30+220);Snd.bump();
  if(navigator.vibrate)try{navigator.vibrate([16,40,16])}catch(e){}
- const hv=S.hearts;setTimeout(()=>{renderHearts();const el=$("hearts").children[hv];if(el){el.classList.add("pop");setTimeout(()=>el.classList.remove("pop"),300)}},150+b.k*25);kick();
- if(S.hearts<=0){S.done=true;setTimeout(()=>$("lose").classList.add("on"),700)}}
+ const hv=S.hearts;setTimeout(()=>{if(gen!==S.gen)return;renderHearts();const el=$("hearts").children[hv];if(el){el.classList.add("pop");setTimeout(()=>el.classList.remove("pop"),300)}},150+b.k*25);kick();
+ if(S.hearts<=0){S.done=true;setTimeout(()=>{if(gen===S.gen)$("lose").classList.add("on")},700)}}
 function win(){if(S.done)return;S.done=true;Snd.clear();const st=S.hearts>=S.maxH?3:S.hearts>=S.maxH-1?2:1;$("stars").innerHTML=[0,1,2].map(i=>STAR(i<st)).join("");const best=store.get("stars",{});best[S.L]=Math.max(best[S.L]||0,st);store.set("stars",best);
  $("winH").textContent=st===3?"Clean clear":"Clear";$("winP").textContent=S.misses?S.moves+" arrows, "+S.misses+" blocked":S.moves+" arrows, not one wasted tap";setTimeout(()=>$("win").classList.add("on"),250)}
 function arrowAt(px,py){const G=S.G;const fx=(px-ox)/cell,fy=(py-oy)/cell;let best=-1,bd=.8;const x0=Math.floor(fx),y0=Math.floor(fy);
