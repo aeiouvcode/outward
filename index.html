@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Wx7igaXT2j27HZOqtUzw1T3R6rHxGSSHivlJo+7ZYkk='; style-src 'sha256-NWxdtdicOQJUDbz8HAbSkReTFz0woC1wX66e0TLKoPQ='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3gaomn5wPhQk3d+I2MPCVCLUOByjTU5SpoOBgbiUFo0='; style-src 'sha256-WXAYY4nhwSFRVKa/AyjZKyHjXn2LT54Orqq5PPQVICI='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#F3EBDD">
 <title>Outward</title>
@@ -25,12 +25,13 @@ header{width:100%;max-width:620px;display:grid;grid-template-columns:44px 1fr 44
 .hearts .pop{transform:scale(1.35)}
 main{flex:1;width:100%;display:flex;align-items:center;justify-content:center;min-height:0}
 canvas{display:block;touch-action:none}
-.tip{height:36px;max-width:340px;text-align:center;color:#76624F;font-size:14px}
+.tip{height:36px;max-width:340px;text-align:center;color:var(--ink);font-size:14px}
 footer{display:flex;gap:26px;justify-content:center;padding:4px 0 6px}
-.round{width:56px;height:56px;border-radius:50%;background:#FBF6EE;box-shadow:0 1px 0 #fff inset,0 2px 0 rgba(91,69,53,.14),0 6px 14px rgba(91,69,53,.12);display:grid;place-items:center;position:relative;transition:transform .12s}
+.round{width:56px;height:56px;border-radius:50%;background:#FBF6EE;box-shadow:0 1px 0 #fff inset,0 2px 0 rgba(91,69,53,.14),0 6px 14px rgba(91,69,53,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative;transition:transform .12s}
+.round .lbl{font:600 9px/1 system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--ink)}
 .round:active{transform:scale(.93)}
 .round svg{width:24px;height:24px;fill:none;stroke:var(--ink);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.round .n{position:absolute;right:-2px;top:-2px;min-width:20px;height:20px;border-radius:10px;background:var(--rust);color:#fff;font:700 11px/20px system-ui;text-align:center}
+.round .n{position:absolute;right:-2px;top:-2px;min-width:20px;height:20px;border-radius:10px;background:#2F6F9B;color:#fff;font:700 11px/20px system-ui;text-align:center}
 .round.on{background:#EFE3D0}
 .card{position:fixed;inset:0;display:grid;place-items:center;background:rgba(243,235,221,.8);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);opacity:0;pointer-events:none;transition:opacity .35s}
 .card.on{opacity:1;pointer-events:auto}
@@ -60,8 +61,8 @@ footer{display:flex;gap:26px;justify-content:center;padding:4px 0 6px}
   <main><canvas id="cv"></canvas></main>
   <div class="tip" id="tip"></div>
   <footer>
-    <button class="btn round" id="gridBtn" aria-label="Grid"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16"/></svg></button>
-    <button class="btn round" id="hintBtn" aria-label="Hint"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span class="n" id="hintN">3</span></button>
+    <button class="btn round" id="gridBtn" aria-label="Grid"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16"/></svg><span class="lbl">grid</span></button>
+    <button class="btn round" id="hintBtn" aria-label="Hint"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span class="n" id="hintN">3</span><span class="lbl">hints</span></button>
   </footer>
 </div>
 <div class="card on" id="title"><div class="sheet"><canvas id="logo"></canvas><h1>Outward</h1><div class="sub">Untangle the board. One arrow at a time.</div><button class="btn cta" id="play">Play</button><div class="ghost" id="cont"></div></div></div>
@@ -180,7 +181,7 @@ function drawSnake(s,off,col,wide){const pts=pathPts(s,off);const lw=Math.min(4.
  stroke(col,lw);head(col,0);
  if(s.shackle&&!s.red){const m=pts[Math.floor(pts.length/2)],rr=Math.max(3,cell*.26);ctx.lineWidth=Math.max(1.4,lw*.8);ctx.strokeStyle=col;ctx.beginPath();ctx.arc(m[0]-rr*.45,m[1],rr*.62,0,7);ctx.stroke();ctx.beginPath();ctx.arc(m[0]+rr*.45,m[1],rr*.62,0,7);ctx.stroke()}}
 function draw(){const G=S.G;if(!G)return;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,cv.width,cv.height);
- if(S.grid){ctx.fillStyle="rgba(91,69,53,.16)";for(let i=0;i<G.C*G.R;i++)if(G.mask[i]){ctx.beginPath();ctx.arc(cx(i),cy(i),Math.max(1,cell*.06),0,7);ctx.fill()}}
+ if(S.grid){ctx.fillStyle="rgba(91,69,53,.38)";for(let i=0;i<G.C*G.R;i++)if(G.mask[i]){ctx.beginPath();ctx.arc(cx(i),cy(i),Math.max(1.2,cell*.055),0,7);ctx.fill()}}
  if(S.guide>=0&&G.sn[S.guide].alive){const s=G.sn[S.guide],h=s.cells[s.cells.length-1],b=blockerOf(G,S.guide);const len=b?b.k-.5:Math.max(G.C,G.R);ctx.setLineDash([cell*.25,cell*.22]);ctx.lineWidth=Math.max(1.2,cell*.08);ctx.strokeStyle=b?"#C0462F":"#3F93D6";ctx.beginPath();ctx.moveTo(cx(h),cy(h));ctx.lineTo(cx(h)+DX[s.dir]*len*cell,cy(h)+DY[s.dir]*len*cell);ctx.stroke();ctx.setLineDash([])}
  const now=performance.now();
  G.sn.forEach((s,i)=>{if(!s.alive||s.moving)return;const fl=S.flash.get(i);let col=s.red?"#C0462F":"#5B4535";if(fl&&now<fl)col="#9C7A5E";const off=s.bump?s.bump.off:0;if(s.frozen&&!s.red)drawSnake(s,off,"#7FAECB","#DDEBF2");else if(s.shackle&&!s.red&&i!==S.hint&&!(fl&&now<fl))drawSnake(s,off,"#B07A2A","#F3E3C4");else drawSnake(s,off,i===S.hint?"#3F93D6":col,i===S.hint)});
