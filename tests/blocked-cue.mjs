@@ -100,6 +100,11 @@ await tapCell(blockedCell); await sleep(220);
 res.cases.after = {state: await c.ev(ST), shot: await shot(`L${LEVEL}-02-blocked`)};
 await sleep(1400);
 res.cases.settled = {state: await c.ev(ST), shot: await shot(`L${LEVEL}-03-settled`)};
+// the mark must outlast the flash: make two more successful taps, then look again
+const more = [];
+for (let i = 0; i < 2; i++) { const cell = await c.ev(NEXT_CLEAR); if (cell < 0) break; await tapCell(cell); more.push(await settle()); await sleep(150); }
+await sleep(900);
+res.cases.afterMoreTaps = {taps: more.length, state: await c.ev(ST), stillRed: await c.ev('__outward.G.sn.filter(s=>s.red).length'), shot: await shot(`L${LEVEL}-04-after-more-taps`)};
 res.cases.before = before;
 res.logs = c.logs;
 fs.writeFileSync(OUT, JSON.stringify(res, null, 1));
