@@ -1,5 +1,11 @@
 # The dash is not a blocked cue, and the reader proved it
 
+> **Superseded in part, 2026-12-11 22:37.** Option 2 below was chosen: blocked arrows are now
+> drawn dashed and the camouflage dial fades that cue to nothing by level 60, with a third
+> treatment for bumped arrows. The measurement on this page stands as the record of the build
+> it was taken on, where `s.red` was the only thing wearing a dash. Current state and numbers:
+> `BLOCKED_CUE_2026-12-11.md`.
+
 Asked to measure whether a pixel-only reader can still tell free from blocked arrows at
 camo 0, 0.5 and 1.0. It cannot, at any setting, because it is not looking at what we thought.
 

@@ -98,6 +98,9 @@ const ink = await c.ev(`(()=>{const cv=document.getElementById('cv'),x=cv.getCon
  const d=x.getImageData(0,0,cv.width,cv.height).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>8)n++;return n})()`);
 if (!(ink > 10000)) { console.error('canvas is blank: only ' + ink + ' inked pixels at level ' + LEVEL); chrome.kill(); server.close(); process.exit(1); }
 const geo = await c.ev(`(()=>{const cv=document.getElementById('cv'),w=cv.getBoundingClientRect().width,G=__outward.G;return {cellCss:+(w/G.C).toFixed(2),cols:G.C,rows:G.R,arrows:G.sn.length,boardCss:+w.toFixed(1)}})()`);
+// the twist sheet (levels %20) swallows taps: close any overlay before tapping
+await c.ev(`(()=>{for(const id of ['title','twist','win','lose']){const el=document.getElementById(id);if(el&&el.classList.contains('on'))el.classList.remove('on')}return 1})()`);
+await sleep(150);
 const blockedCell = await c.ev(NEXT_BLOCKED);
 const clearCell = await c.ev(NEXT_CLEAR);
 res.cases.board = {geo, blockedCell, clearCell, shot: await shot(`L${LEVEL}-01-board`)};

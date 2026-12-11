@@ -1,5 +1,11 @@
 # Camouflage as a per-level dial
 
+> **Superseded in part, 2026-12-11 22:37.** The dash table below is the dash as it was applied
+> to *bumped* arrows, which was never the blocked cue, and "the distinction never disappears" is
+> no longer true: the dial now closes the gap to zero and walks the rust all the way to the ink,
+> so at camo 1 a blocked arrow is drawn exactly like a free one. Measured curve:
+> `BLOCKED_CUE_2026-12-11.md`.
+
 ## What a free and a blocked arrow looked like before the dial
 
 Measured at 13.4 px cells, the size the live build serves from level 30 up (not 10.6 - that
