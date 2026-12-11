@@ -3,10 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mBLUzmpGXSBG7YsTyuwQH3DOYq/6V4DZ5YiXI4hXit0='; style-src 'sha256-5dzhmPWrBlXeW7X1sq5qX6dbvpvETqIG+gZwdROjz24='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mBLUzmpGXSBG7YsTyuwQH3DOYq/6V4DZ5YiXI4hXit0=' 'self'; style-src 'sha256-5dzhmPWrBlXeW7X1sq5qX6dbvpvETqIG+gZwdROjz24='; img-src data: 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#F3EBDD">
 <title>Outward</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="icon-180.png">
+<script src="pwa.js" defer></script>
 <style>
 :root{--paper:#F3EBDD;--ink:#5B4535;--soft:#B9A68F;--rust:#C0462F;--teal:#3F93D6;--ochre:#A8742A}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
