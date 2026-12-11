@@ -51,6 +51,7 @@ function __plant(G,rnd,which){
   const dist=Math.hypot(x+.5-G.C/2,y+.5-G.R/2)/Math.min(G.C,G.R);
   const per=__perim(G,i);
   if(per<5)continue;
+  if(dist<0.18)continue;
   cands.push({i,per,dist});}
  cands.sort((p,q)=>(q.per-p.per)||(q.dist-p.dist));
  if(!cands.length){__restore();return null;}
@@ -119,7 +120,8 @@ function measure(G) {
   const mx = Math.max(...free.map(f => f.e)), mn = Math.min(...free.map(f => f.e));
   const pick = {longest: free.slice().sort((p, q) => q.cells - p.cells)[0], central: free.slice().sort((p, q) => p.dist - q.dist)[0], largest: free.slice().sort((p, q) => q.run - p.run)[0]};
   const pen = {}; for (const k of K) pen[k] = mx - pick[k].e;
-  return {n: free.length, mx, mn, spread: mx - mn, pen};
+  const obv = {}; for (const k of K) obv[k] = pick[k].e;
+  return {n: free.length, mx, mn, spread: mx - mn, pen, obv};
 }
 
 const rows = [];
@@ -159,6 +161,9 @@ for (const k of K) {
   console.log(`penalty by ${k}: mean ${agg(m => m.pen[k]).toFixed(2)}; decoy decisions (pen>=5 and spread>=5): ${rows.filter(r => r.m && r.m.pen[k] >= 5 && r.m.spread >= 5).length} of 100`);
 }
 console.log('levels with spread>=2.6 and every penalty<=1.0: ' + rows.filter(r => r.m && r.m.spread >= 2.6 && Math.max(...K.map(k => r.m.pen[k])) <= 1.0).length);
+for (const r of rows.filter(r => r.m && r.m.mx >= 5)) {
+  console.log(`  L${r.L}: max ${r.m.mx} min ${r.m.mn} spread ${r.m.spread} free ${r.m.n} obvious-e longest ${r.m.obv.longest} central ${r.m.obv.central} largest ${r.m.obv.largest}`);
+}
 const hist = {};
 for (const r of rows) if (r.m) { const k = r.m.mx; hist[k] = (hist[k] || 0) + 1; }
 console.log('per-level max exposure histogram: ' + JSON.stringify(hist));
