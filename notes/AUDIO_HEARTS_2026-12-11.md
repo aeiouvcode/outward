@@ -33,14 +33,29 @@ phone speaker the mistake was near-silent, while the reward survived untouched.
 | bump | 400 Hz HP | 0.0310 | -54.9 | 65 ms | 10.5 ms |
 
 Band-limited the two cues now sit within the whoosh's own run-to-run spread
-(1.0 dB): the reward is still the fuller of the two by 0.4-1.4 dB. Matched on
-A-weighted loudness, not peak - the bump's peak is 8 dB above the whoosh's while its
-perceived level is level with it.
+(1.0 dB). Matched on A-weighted loudness, not peak: band-limited the peaks are 0.0310
+against 0.0263, 1.4 dB apart, while the perceived levels are level. (An earlier
+version of this note said 8 dB in the same breath as those two peaks; 8 dB is the
+full-band peak difference, 0.0654 against ~0.026, and the two bands are not
+interchangeable.)
 
-Open, not decided here: full-band (good speakers, no high-pass) the bump now reads
-1.7-3.7 dB above the whoosh, which is the reverse of the intended hierarchy. The
-thud's body is what carries it. Lifting the reward to fix that is a gain change on
-the cue every level plays, so it is not in this pass.
+At this point full-band the bump read 1.7-3.7 dB above the whoosh - the reverse of
+the intended hierarchy - because the thud's body is what carries it there.
+
+### Whoosh lifted 3.5 dB (gain 0.2 -> 0.3), bump's body untouched
+
+| cue | band | A-weighted (dBFS), 3 runs | peak (FS) |
+|---|---|---|---|
+| whoosh | full | -50.8 / -51.3 / -52.3 | 0.033-0.051 |
+| bump | full | -53.1 | 0.0654 |
+| whoosh | 400 Hz HP | -50.9 / -49.8 / -52.4 | 0.032-0.034 |
+| bump | 400 Hz HP | -54.9 | 0.0310 |
+
+The reward is now above the mistake in both bands: 0.8-2.3 dB full-band, 2.5-5.1 dB
+band-limited. The bump keeps its higher full-band peak, so the body that makes it a
+thud is still there; the hierarchy moved by lifting the reward, not by trimming the
+failure. The whoosh varies more run to run than the bump (1.5 dB spread against 0.0),
+which is the noise buffer and the random 250 Hz component.
 
 ### The 80 ms offset
 
@@ -59,8 +74,14 @@ Lives moved, hints stayed, because the badge must match the highlight.
 - hearts vs paper: **5.06:1** measured in the audit against the live computed
   background (2.45:1 for the old fill, same formula, #F4EDE1)
 - hint badge 5.43:1 and glyphs 8.31:1 unchanged
-- visually confirmed on the hint frame: violet drops, teal badge, teal highlight on
-  the board (`/downloads/outward-run-390x844-L1-hint.png`)
+- visually confirmed on the hint frame (`/downloads/outward-run-390x844-L1-hint.png`):
+  violet drops, and the badge and the highlight both blue and clearly apart from them
+
+The two hint blues are the same hue family, not one value: badge `#2F6F9B` (white
+11px count on it, 5.43:1), board highlight `#3F93D6` (thick stroke on cream). The
+badge is the darker of the two because white text has to sit on it. An earlier
+version of this note called both "teal"; the highlight is a mid blue, and the claim
+that they match is a claim about hue family, not about identical hex.
 
 ## Verification
 

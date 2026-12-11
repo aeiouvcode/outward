@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VfqNs224FPIA5nkuH6OowXBgjz62+0BQIizWR1Rro+A='; style-src 'sha256-5dzhmPWrBlXeW7X1sq5qX6dbvpvETqIG+gZwdROjz24='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Iqs7tbQp4voOfi1Ave3/3ZVNaGN5+OBi5PeijnDZF6I='; style-src 'sha256-5dzhmPWrBlXeW7X1sq5qX6dbvpvETqIG+gZwdROjz24='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#F3EBDD">
 <title>Outward</title>
@@ -85,7 +85,7 @@ const Snd={ctx:null,out:null,on:store.get("sound",true),noise:null,
  ok(){if(!this.on||!this.ctx)return false;if(this.ctx.state==="suspended")this.ctx.resume();return true},
  tone(f,dur,vol,type,at){const c=this.ctx,t=at||c.currentTime,o=c.createOscillator(),g=c.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0008,t+dur);o.connect(g);g.connect(this.out);o.start(t);o.stop(t+dur+.05)},
  whoosh(len){if(!this.ok())return;const c=this.ctx,t=c.currentTime,s=c.createBufferSource();s.buffer=this.noise;const f=c.createBiquadFilter();f.type="bandpass";f.Q.value=1;const dur=.28+Math.min(len,14)*.02;
-  f.frequency.setValueAtTime(380,t);f.frequency.exponentialRampToValueAtTime(2000,t+dur*.6);f.frequency.exponentialRampToValueAtTime(800,t+dur);const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.2,t+.05);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f);f.connect(g);g.connect(this.out);s.start(t);s.stop(t+dur+.05);this.tone(250+Math.random()*40,.08,.03,"sine",t)},
+  f.frequency.setValueAtTime(380,t);f.frequency.exponentialRampToValueAtTime(2000,t+dur*.6);f.frequency.exponentialRampToValueAtTime(800,t+dur);const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.3,t+.05);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f);f.connect(g);g.connect(this.out);s.start(t);s.stop(t+dur+.05);this.tone(250+Math.random()*40,.08,.03,"sine",t)},
  bump(){if(!this.ok())return;const c=this.ctx,t=c.currentTime,o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(60,t+.2);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.3,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+.26);o.connect(g);g.connect(this.out);o.start(t);o.stop(t+.3);const k=c.createOscillator(),kg=c.createGain();k.type="triangle";k.frequency.setValueAtTime(430,t);k.frequency.exponentialRampToValueAtTime(300,t+.12);kg.gain.setValueAtTime(0,t);kg.gain.linearRampToValueAtTime(.2,t+.008);kg.gain.exponentialRampToValueAtTime(.001,t+.17);k.connect(kg);kg.connect(this.out);k.start(t);k.stop(t+.19)},
  hint(){if(!this.ok())return;this.tone(784,.5,.05,"triangle");this.tone(1175,.6,.03,"sine",this.ctx.currentTime+.09)},
  tick(){if(!this.ok())return;this.tone(520,.05,.025,"triangle")},

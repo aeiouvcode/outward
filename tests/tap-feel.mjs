@@ -73,7 +73,7 @@ const audio = await c.ev(`(async()=>{
   const tone=(f,dur,vol,type,at)=>{const t=at||ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0008,t+dur);o.connect(g);g.connect(out);o.start(t);o.stop(t+dur+.05)};
   if(kind==='whoosh'){const t=ctx.currentTime,s=ctx.createBufferSource();s.buffer=noiseBuf(ctx);const f=ctx.createBiquadFilter();f.type='bandpass';f.Q.value=1;
    const dur=.28+Math.min(len,14)*.02;f.frequency.setValueAtTime(380,t);f.frequency.exponentialRampToValueAtTime(2000,t+dur*.6);f.frequency.exponentialRampToValueAtTime(800,t+dur);
-   const g=ctx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.2,t+.05);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+   const g=ctx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.3,t+.05);g.gain.exponentialRampToValueAtTime(.001,t+dur);
    s.connect(f);f.connect(g);g.connect(out);s.start(t);s.stop(t+dur+.05);tone(250+Math.random()*40,.08,.03,'sine',t)}
   else {const t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(60,t+.2);
    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.3,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+.26);o.connect(g);g.connect(out);o.start(t);o.stop(t+.3);
