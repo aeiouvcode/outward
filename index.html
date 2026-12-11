@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kPxDOpoLI/tpAGS6k49nrMBchFTJtZ5cZ3XUe69ZYc8='; style-src 'sha256-5dzhmPWrBlXeW7X1sq5qX6dbvpvETqIG+gZwdROjz24='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SIs6FT+qb9PdSOdLzmI6sr1OI3fUDozD/aWjV9yKCB8='; style-src 'sha256-5dzhmPWrBlXeW7X1sq5qX6dbvpvETqIG+gZwdROjz24='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#F3EBDD">
 <title>Outward</title>
@@ -153,6 +153,22 @@ function generate(L){
   if(s.cells.length>=4){const m=Math.floor(s.cells.length/2),a=s.cells.slice(0,m),b=s.cells.slice(m);s.cells=a;const t={cells:b};G.sn.push(t);for(const q of[s,t]){if(r()<.5)q.cells.reverse();if(selfCross(q))q.cells.reverse();if(selfCross(q)){q.cells.forEach(c=>G.own[c]=-1);q.cells=[];q.gone=true}else q.dir=headDir(q.cells)}G.own.fill(-1);G.sn.forEach((q,i)=>{if(!q.gone)q.cells.forEach(c=>G.own[c]=i)})}
   else{s.cells.forEach(c=>G.own[c]=-1);s.cells=[];s.gone=true}}
  G.sn=G.sn.filter(s=>!s.gone);G.own.fill(-1);G.sn.forEach((s,i)=>{s.cells.forEach(c=>G.own[c]=i);s.alive=true;s.red=false});
+ // Free-set pass. An arrow whose exit ray is clear is a way forward for the player, so
+ // the board is easier the more of them it has. For each such arrow, the other
+ // orientation of the same cells is tried: if it puts the ray into another arrow and
+ // the board still clears, it is taken. Placement rule: prefer the orientation that
+ // reduces the free set, not a bias on direction.
+ {const ray=(own,cells,d,i)=>{const h=cells[cells.length-1];let x=h%C+DX[d],y=((h/C)|0)+DY[d];while(x>=0&&y>=0&&x<C&&y<R){const o=own[y*C+x];if(o>=0&&o!==i)return false;x+=DX[d];y+=DY[d]}return true};
+  const clears=()=>{const own2=Int16Array.from(G.own),alive=G.sn.map(()=>true);let left=G.sn.length,prog=true;
+   while(prog&&left){prog=false;for(let i=0;i<G.sn.length;i++){if(!alive[i])continue;const s=G.sn[i];if(ray(own2,s.cells,s.dir,i)){alive[i]=false;left--;prog=true;for(const c of s.cells)own2[c]=-1}}}return left===0};
+  for(let pass=0;pass<3;pass++){let changed=false;
+   for(let i=0;i<G.sn.length;i++){const s=G.sn[i];if(!ray(G.own,s.cells,s.dir,i))continue;
+    const rev=s.cells.slice().reverse(),rd=headDir(rev);
+    if(selfCross({cells:rev})||ray(G.own,rev,rd,i))continue;
+    const oc=s.cells,od=s.dir;s.cells=rev;s.dir=rd;
+    if(!clears()){s.cells=oc;s.dir=od;continue}
+    changed=true}
+   if(!changed)break}}
  G.headDir=headDir;return G}
 function blockerOf(G,i){const s=G.sn[i],h=s.cells[s.cells.length-1],d=s.dir;let x=h%G.C+DX[d],y=((h/G.C)|0)+DY[d],k=1;while(x>=0&&y>=0&&x<G.C&&y<G.R){const o=G.own[y*G.C+x];if(o>=0&&o!==i)return{o,k};x+=DX[d];y+=DY[d];k++}return null}
 function stuckSet(G){const own=Int16Array.from(G.own),alive=G.sn.map(()=>true);let left=G.sn.length,prog=true;
