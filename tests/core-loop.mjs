@@ -21,7 +21,7 @@ const server = http.createServer((req, res) => {
   fs.readFile(f, (e, b) => { if (e) { res.writeHead(404).end('nf'); return; }
     res.writeHead(200, {'content-type': MIME[path.extname(f)] || 'application/octet-stream'}); res.end(b); });
 });
-const BASE = `http://127.0.0.1:${PORT}/index.html`;
+const BASE = process.env.LIVE_URL || `http://127.0.0.1:${PORT}/index.html`;
 await new Promise(r => server.listen(PORT, r));
 const chrome = spawn('/usr/bin/google-chrome', ['--headless=new', '--no-sandbox', '--disable-gpu',
   `--remote-debugging-port=${DBG}`, '--user-data-dir=/tmp/outward-loop-profile', '--no-first-run',
