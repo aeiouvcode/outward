@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SIs6FT+qb9PdSOdLzmI6sr1OI3fUDozD/aWjV9yKCB8='; style-src 'sha256-5dzhmPWrBlXeW7X1sq5qX6dbvpvETqIG+gZwdROjz24='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MwgCfx3DVVGqPV7sTmhdfktA7YX/ncDQjoosogAY8A0='; style-src 'sha256-5dzhmPWrBlXeW7X1sq5qX6dbvpvETqIG+gZwdROjz24='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#F3EBDD">
 <title>Outward</title>
@@ -168,6 +168,68 @@ function generate(L){
     const oc=s.cells,od=s.dir;s.cells=rev;s.dir=rd;
     if(!clears()){s.cells=oc;s.dir=od;continue}
     changed=true}
+   if(!changed)break}}
+ // Cell-moving pass. An arrow whose ray leaves the board can only be blocked if its
+ // cells move, so a patch of neighbouring arrows is dissolved and re-partitioned over
+ // exactly the same cells into exactly the same number of arrows, then oriented by the
+ // rule above. A patch is kept only if the board still clears and the free set at the
+ // start of the solve is smaller. Silhouette and arrow count cannot change: the same
+ // cells are re-cut, not added to or taken from.
+ {const ray=(own,cells,d,i)=>{const h=cells[cells.length-1];let x=h%C+DX[d],y=((h/C)|0)+DY[d];while(x>=0&&y>=0&&x<C&&y<R){const o=own[y*C+x];if(o>=0&&o!==i)return false;x+=DX[d];y+=DY[d]}return true};
+  const freeCount=()=>G.sn.reduce((n,s,i)=>n+(ray(G.own,s.cells,s.dir,i)?1:0),0);
+  const clears=()=>{const own2=Int16Array.from(G.own),alive2=G.sn.map(()=>true);let left=G.sn.length,prog=true;
+   while(prog&&left){prog=false;for(let i=0;i<G.sn.length;i++){if(!alive2[i])continue;const s=G.sn[i];if(ray(own2,s.cells,s.dir,i)){alive2[i]=false;left--;prog=true;for(const c of s.cells)own2[c]=-1}}}return left===0};
+  const reindex=()=>{G.own.fill(-1);G.sn.forEach((s,i)=>s.cells.forEach(c=>G.own[c]=i))};
+  const nbrs=(set)=>{const out=new Set();for(const c of set){const x=c%C,y=(c/C)|0;for(let d=0;d<4;d++){const nx=x+DX[d],ny=y+DY[d];if(nx<0||ny<0||nx>=C||ny>=R)continue;const o=G.own[ny*C+nx];if(o>=0&&!set.has(ny*C+nx))out.add(o)}}return [...out]};
+  const part=(cells,k,avg)=>{const set=new Set(cells),own3=new Map(),order=cells.slice();
+   for(let i=order.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+   let ar=[];
+   for(const st of order){if(own3.has(st))continue;const path=[st];own3.set(st,ar.length);let cur=st,dir=Math.floor(r()*4);
+    const target=Math.max(2,Math.min(avg+2,2+Math.floor(r()*(avg+2))));
+    while(path.length<target){const x=cur%C,y=(cur/C)|0,opts=[];
+     for(let d=0;d<4;d++){const nx=x+DX[d],ny=y+DY[d];if(nx<0||ny<0||nx>=C||ny>=R)continue;const ni=ny*C+nx;if(!set.has(ni)||own3.has(ni))continue;opts.push({d,ni,w:d===dir?2.2:1})}
+     if(!opts.length)break;let tot=0;for(const o of opts)tot+=o.w;let p2=r()*tot,pk=opts[0];for(const o of opts){p2-=o.w;if(p2<=0){pk=o;break}}
+     dir=pk.d;cur=pk.ni;path.push(cur);own3.set(cur,ar.length)}
+    ar.push(path)}
+   const adj=(a,b)=>{for(const x of[a[0],a[a.length-1]])for(const y of[b[0],b[b.length-1]]){if(Math.abs(x%C-y%C)+Math.abs(((x/C)|0)-((y/C)|0))===1)return{x,y}}return null};
+   while(ar.length>k){ar.sort((p3,q3)=>p3.length-q3.length);let done=false;
+    for(let i=0;i<ar.length&&!done;i++)for(let j=0;j<ar.length&&!done;j++){if(i===j)continue;
+     const small=ar[i],host=ar[j],hit=adj(small,host);if(!hit)continue;
+     let a2=small.slice();if(a2[a2.length-1]!==hit.x)a2.reverse();if(a2[a2.length-1]!==hit.x)continue;
+     let b2=host.slice();if(b2[0]!==hit.y)b2.reverse();if(b2[0]!==hit.y)continue;
+     ar[j]=a2.concat(b2);ar.splice(i,1);done=true}
+    if(!done)return null}
+   while(ar.length<k){ar.sort((p3,q3)=>q3.length-p3.length);const big=ar[0];if(!big||big.length<4)return null;
+    const m=Math.floor(big.length/2);ar[0]=big.slice(0,m);ar.push(big.slice(m))}
+   if(ar.length!==k||ar.some(p3=>p3.length<2))return null;
+   let used=0;for(const p3 of ar)used+=p3.length;
+   if(used!==cells.length)return null;return ar};
+  for(let pass=0;pass<3;pass++){let changed=false;
+   for(let i=0;i<G.sn.length&&!changed;i++){const s=G.sn[i];if(!s.cells.length||!ray(G.own,s.cells,s.dir,i))continue;
+    for(let att=0;att<2&&!changed;att++){
+     const before=freeCount();if(!before)break;
+     const snap=G.sn.map(q=>[q.cells.slice(),q.dir]);
+     const set=new Set(s.cells),picked=new Set([i]);
+     for(let guard=0;guard<40&&picked.size<4+Math.floor(r()*3);guard++){
+      const fr=nbrs(set);if(!fr.length)break;const j=fr[Math.floor(r()*fr.length)];
+      if(picked.has(j)){set.add(G.sn[j].cells[0]);continue}
+      picked.add(j);for(const c of G.sn[j].cells)set.add(c)}
+     const kk=picked.size,avg=Math.max(2,Math.round(set.size/kk));
+     const patch=part([...set],kk,avg);
+     if(!patch){G.sn=snap.map(([cells,dir])=>({cells:cells.slice(),dir,alive:true,red:false}));reindex();continue}
+     const kept=G.sn.filter((q,j)=>!picked.has(j)).map(q=>({cells:q.cells.slice(),dir:q.dir,alive:true,red:false}));
+     const fresh=patch.map(cells=>({cells,dir:headDir(cells),alive:true,red:false}));
+     G.sn=kept.concat(fresh);reindex();
+     if(!clears()){G.sn=snap.map(([cells,dir])=>({cells:cells.slice(),dir,alive:true,red:false}));reindex();continue}
+     for(let op=0;op<2;op++){let ch2=false;
+      for(const p3 of fresh){const j=G.sn.indexOf(p3);if(j<0)continue;if(!ray(G.own,p3.cells,p3.dir,j))continue;
+       const rev=p3.cells.slice().reverse(),rd=headDir(rev);
+       if(selfCross({cells:rev})||ray(G.own,rev,rd,j))continue;
+       const oc=p3.cells,od=p3.dir;p3.cells=rev;p3.dir=rd;
+       if(!clears()){p3.cells=oc;p3.dir=od;continue}ch2=true}
+      if(!ch2)break}
+     if(freeCount()<before){changed=true;break}
+     G.sn=snap.map(([cells,dir])=>({cells:cells.slice(),dir,alive:true,red:false}));reindex()}}
    if(!changed)break}}
  G.headDir=headDir;return G}
 function blockerOf(G,i){const s=G.sn[i],h=s.cells[s.cells.length-1],d=s.dir;let x=h%G.C+DX[d],y=((h/G.C)|0)+DY[d],k=1;while(x>=0&&y>=0&&x<G.C&&y<G.R){const o=G.own[y*G.C+x];if(o>=0&&o!==i)return{o,k};x+=DX[d];y+=DY[d];k++}return null}

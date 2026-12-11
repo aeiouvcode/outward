@@ -91,6 +91,11 @@ const NEXT_BLOCKED = `(()=>{const G=__outward.G,C=G.C,R=G.R,DX=[0,1,0,-1],DY=[-1
 const LEVEL = +(process.argv[3] || 42);
 const res = {tag: 'blocked-cue', level: LEVEL, cases: {}};
 await openLevel(LEVEL);
+// A board that draws nothing still passes every state check below, so count inked
+// pixels on the canvas and fail here instead of reporting a clean run on a blank page.
+const ink = await c.ev(`(()=>{const cv=document.getElementById('cv'),x=cv.getContext('2d');
+ const d=x.getImageData(0,0,cv.width,cv.height).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>8)n++;return n})()`);
+if (!(ink > 10000)) { console.error('canvas is blank: only ' + ink + ' inked pixels at level ' + LEVEL); chrome.kill(); server.close(); process.exit(1); }
 const geo = await c.ev(`(()=>{const cv=document.getElementById('cv'),w=cv.getBoundingClientRect().width,G=__outward.G;return {cellCss:+(w/G.C).toFixed(2),cols:G.C,rows:G.R,arrows:G.sn.length,boardCss:+w.toFixed(1)}})()`);
 const blockedCell = await c.ev(NEXT_BLOCKED);
 const clearCell = await c.ev(NEXT_CLEAR);
@@ -106,8 +111,9 @@ for (let i = 0; i < 2; i++) { const cell = await c.ev(NEXT_CLEAR); if (cell < 0)
 await sleep(900);
 res.cases.afterMoreTaps = {taps: more.length, state: await c.ev(ST), stillRed: await c.ev('__outward.G.sn.filter(s=>s.red).length'), shot: await shot(`L${LEVEL}-04-after-more-taps`)};
 res.cases.before = before;
+res.ink = ink;
 res.logs = c.logs;
 fs.writeFileSync(OUT, JSON.stringify(res, null, 1));
-console.log(JSON.stringify({level: LEVEL, geo, hearts: res.cases.after.state.hearts, misses: res.cases.after.state.misses,
+console.log(JSON.stringify({level: LEVEL, ink, geo, hearts: res.cases.after.state.hearts, misses: res.cases.after.state.misses,
   shots: [res.cases.board.shot, res.cases.after.shot, res.cases.settled.shot], logs: c.logs}, null, 1));
 chrome.kill(); server.close(); process.exit(0);
