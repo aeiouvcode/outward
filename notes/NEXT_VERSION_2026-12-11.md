@@ -87,3 +87,30 @@ Tenth means: 29.5 / 60.3 / 98.5 / 120.7 / 137.6 / 75.8 / 51.8 / 63.6 / 72.7 / 82
   0.963 at L45 (the 161-arrow peak, misses all on the blocked side, the known sensitivity limit
   at thin gaps) and 0.500 at the cap where the gap rule reads 0.917. Three-state separation
   holds: 35/35 at L8, 148/159 at L45.
+
+## Final shape: trough 55, ending 124, max jump 16
+
+The 70-110 band is not reachable from these counts. Every point of trough height is paid for
+with a mid-game step, because the ascent, the descent and the back half all need the same
+mid-range boards. Measured, band floor against the largest step in the game:
+
+| band floor | band | back half mean | L100 | max jump | where |
+|---|---|---|---|---|---|
+| 48 | 48-118 | 76.6 | 118 | 15 | L2->L3 (13 to 28) |
+| 52 | 52-122 | 81.4 | 121 | 15 | L2->L3 |
+| 55 | 55-125 | 84.8 | 124 | 16 | L36->L37 (96 to 112) |
+| 58 | 58-128 | 87.6 | 128 | 23 | L37->L38 (83 to 106) |
+| 60 | 60-130 | 89.2 | 129 | 23 | L38->L39 |
+| 62 | 62-132 | 90.3 | 132 | 31 | L40->L41 |
+| 65 | 65-135 | 91.3 | 132 | 32 | L40->L41 |
+| 70 | 70-140 | 96.7 | 140 | 72 | L43->L44 (78 to 150) |
+
+Shipped: floor 55, band 55-125, back half mean 84.8 rising to 124 at L100, largest step 16.
+One arrow above the floor of 15 buys 19 more arrows at the trough and 35 more at the end.
+A floor of 70 would put a 72-arrow wall at L43->L44, which is the defect the sort existed to
+remove. A back-half mean of two-thirds of the peak (107) is not reachable either: the highest
+mean at any tolerable step is 91, at floor 65, and that costs a 32-arrow step.
+
+Read out of the page for all 100 levels (`tests/level-order.mjs`): peak L45 161 at camo 0.712,
+trough L58 and L59 both 55 at camo 0.850, L100 124, no console errors. Tenth means 29.5 / 48.3 /
+58.5 / 96.4 / 138.7 / 76.5 / 65.2 / 74.9 / 90.2 / 114.8.
