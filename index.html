@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-bFuhRH/DdmIgWB7/MzGQt4JWXy3ZotFb5Xk61DAm4sQ='; style-src 'sha256-5dzhmPWrBlXeW7X1sq5qX6dbvpvETqIG+gZwdROjz24='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xOU/SJCpjZ3cTWJR7ooK73KWxPbuyjYbmf7tAGhI7vo='; style-src 'sha256-5dzhmPWrBlXeW7X1sq5qX6dbvpvETqIG+gZwdROjz24='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#F3EBDD">
 <title>Outward</title>
@@ -239,7 +239,7 @@ function stuckSet(G){const own=Int16Array.from(G.own),alive=G.sn.map(()=>true);l
  const out=[];alive.forEach((a,i)=>{if(a)out.push(i)});return out}
 
 // ---------- state + rendering ----------
-const S={L:1,G:null,hearts:3,hints:3,done:false,moves:0,misses:0,grid:false,anim:[],hint:-1,guide:-1,flash:new Map(),preview:false,gen:0};
+const S={L:1,G:null,hearts:3,hints:3,done:false,moves:0,misses:0,grid:false,anim:[],hint:-1,guide:-1,flash:new Map(),preview:false,gen:0,pending:null};
 window.__outward=S;
 const cv=$("cv"),ctx=cv.getContext("2d");let cell=10,ox=0,oy=0,dpr=1;
 function layout(){if(!S.G)return;const m=cv.parentElement.getBoundingClientRect();const W=Math.max(100,m.width-4),H=Math.max(100,m.height-4);
@@ -270,6 +270,9 @@ let raf=0;function loop(){raf=0;const now=performance.now();let busy=false;
  S.anim=S.anim.filter(a=>!a.fin);
  for(const s of S.G.sn){if(s.bump){const t=Math.min(1,(now-s.bump.t0)/s.bump.dur);const p=t<.45?Math.sin(t/.45*Math.PI/2):Math.cos((t-.45)/.55*Math.PI/2);s.bump.off=s.bump.dist*p;if(t>=1)s.bump=null;else busy=true}}
  for(const [k,v] of S.flash)if(now<v)busy=true;
+ if(S.pending){const q=S.pending,p2=S.G&&S.G.sn[q.i];
+  if(!p2||!p2.alive||now-q.t>700)S.pending=null;
+  else if(!p2.moving&&!p2.bump){S.pending=null;tapArrow(q.i)}else busy=true}
  if(S.hint>=0)busy=true;draw();if(busy)raf=requestAnimationFrame(loop)}
 const kick=()=>{if(!raf)raf=requestAnimationFrame(loop)};
 function renderHearts(){$("hearts").innerHTML=Array.from({length:S.maxH},(_,i)=>i).map(i=>i<S.hearts?HEART:HEART.replace("<svg",'<svg class="lost"')).join("")}
@@ -284,7 +287,9 @@ function showHint(free){if(S.done)return;const r=removable();if(!r.length)return
  // prefer the arrow that frees the most others
  let best=r[0],bs=-1;const G=S.G;for(const i of r){const save=G.sn[i].cells.slice();save.forEach(c=>G.own[c]=-1);G.sn[i].alive=false;const n=removable().length;G.sn[i].alive=true;save.forEach(c=>G.own[c]=i);if(n>bs){bs=n;best=i}}
  S.hint=best;Snd.hint();kick()}
-function tapArrow(i){const G=S.G,s=G.sn[i];if(S.done||!s||!s.alive||s.moving||s.bump)return;const gen=S.gen;
+function tapArrow(i){const G=S.G,s=G.sn[i];if(S.done||!s||!s.alive)return;
+ if(s.moving||s.bump){if(!S.pending)S.pending={i,t:performance.now()};kick();return}
+ const gen=S.gen;
  if(s.frozen){s.bump={off:0,dist:.18,t0:performance.now(),dur:260};Snd.tick();$("tip").textContent="Frozen. It thaws after "+Math.max(1,3-S.gone)+" more arrow"+(3-S.gone===1?"":"s")+" leave.";kick();return}
  const b=blockerOf(G,i);
  if(!b&&s.shackle){s.shackle=false;S.flash.set(i,performance.now()+380);s.bump={off:0,dist:.3,t0:performance.now(),dur:300};Snd.tick();setTimeout(()=>Snd.tick(),90);if(S.hint===i)S.hint=-1;kick();return}
