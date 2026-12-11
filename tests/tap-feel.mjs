@@ -62,32 +62,44 @@ async function shot(name) {
 const audio = await c.ev(`(async()=>{
  const SR=44100,DUR=1.4;
  function noiseBuf(ctx){const n=ctx.sampleRate*.8,b=ctx.createBuffer(1,n,ctx.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<n;i++){l=(l+.04*(Math.random()*2-1))/1.04;d[i]=l*3.2}return b}
- async function render(kind,len){
+ async function render(kind,len,hp){
   const ctx=new OfflineAudioContext(1,Math.round(SR*DUR),SR);
   const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=5000;
   const comp=ctx.createDynamicsCompressor();comp.threshold.value=-22;comp.ratio.value=4;
-  const out=ctx.createGain();out.gain.value=.5;out.connect(lp);lp.connect(comp);comp.connect(ctx.destination);
+  const out=ctx.createGain();out.gain.value=.5;
+  let tail=out;
+  if(hp){const h=ctx.createBiquadFilter();h.type='highpass';h.frequency.value=400;h.Q.value=0.7;out.connect(h);tail=h}
+  tail.connect(lp);lp.connect(comp);comp.connect(ctx.destination);
   const tone=(f,dur,vol,type,at)=>{const t=at||ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0008,t+dur);o.connect(g);g.connect(out);o.start(t);o.stop(t+dur+.05)};
   if(kind==='whoosh'){const t=ctx.currentTime,s=ctx.createBufferSource();s.buffer=noiseBuf(ctx);const f=ctx.createBiquadFilter();f.type='bandpass';f.Q.value=1;
    const dur=.28+Math.min(len,14)*.02;f.frequency.setValueAtTime(380,t);f.frequency.exponentialRampToValueAtTime(2000,t+dur*.6);f.frequency.exponentialRampToValueAtTime(800,t+dur);
    const g=ctx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.2,t+.05);g.gain.exponentialRampToValueAtTime(.001,t+dur);
    s.connect(f);f.connect(g);g.connect(out);s.start(t);s.stop(t+dur+.05);tone(250+Math.random()*40,.08,.03,'sine',t)}
-  else {const t=ctx.currentTime+.08,o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(60,t+.2);
-   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.3,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+.26);o.connect(g);g.connect(out);o.start(t);o.stop(t+.3)}
+  else {const t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(60,t+.2);
+   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.3,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+.26);o.connect(g);g.connect(out);o.start(t);o.stop(t+.3);
+   const k=ctx.createOscillator(),kg=ctx.createGain();k.type='triangle';k.frequency.setValueAtTime(430,t);k.frequency.exponentialRampToValueAtTime(300,t+.12);
+   kg.gain.setValueAtTime(0,t);kg.gain.linearRampToValueAtTime(.2,t+.008);kg.gain.exponentialRampToValueAtTime(.001,t+.17);k.connect(kg);kg.connect(out);k.start(t);k.stop(t+.19)}
   const buf=await ctx.startRendering();const d=buf.getChannelData(0);
   let peak=0,rms=0,onset=-1,last=-1;const thr=Math.pow(10,-40/20);
   for(let i=0;i<d.length;i++){const a=Math.abs(d[i]);if(a>peak)peak=a;rms+=d[i]*d[i];if(a>thr){if(onset<0)onset=i;last=i}}
   rms=Math.sqrt(rms/d.length);
-  // spectral centroid + peak bin over the loudest 2048-sample window
-  let best=onset<0?0:onset,bestE=-1;for(let s=Math.max(0,onset);s+2048<d.length;s+=512){let e=0;for(let i=0;i<2048;i++)e+=d[s+i]*d[s+i];if(e>bestE){bestE=e;best=s}}
-  const N=2048,win=new Float32Array(N);for(let i=0;i<N;i++)win[i]=d[best+i]*(0.5-0.5*Math.cos(2*Math.PI*i/(N-1)));
-  let num=0,den=0,peakF=0,peakM=0;
+  // A-weighted level from one 4096-point DFT of the loudest window
+  let best=onset<0?0:onset,bestE=-1;for(let s2=Math.max(0,onset);s2+4096<d.length;s2+=1024){let e=0;for(let i=0;i<4096;i++)e+=d[s2+i]*d[s2+i];if(e>bestE){bestE=e;best=s2}}
+  const N=4096,win=new Float32Array(N);for(let i=0;i<N;i++)win[i]=d[best+i]*(0.5-0.5*Math.cos(2*Math.PI*i/(N-1)));
+  const Aw=f=>{const f2=f*f;const num=12194*12194*f2*f2;const den=(f2+20.6*20.6)*Math.sqrt((f2+107.7*107.7)*(f2+737.9*737.9))*(f2+12194*12194);return 20*Math.log10(num/den)+2.0};
+  let aEnergy=0,centroidNum=0,centroidDen=0,peakF=0,peakM=0;
   for(let k=1;k<N/2;k++){let re=0,im=0;for(let i=0;i<N;i++){const a=-2*Math.PI*k*i/N;re+=win[i]*Math.cos(a);im+=win[i]*Math.sin(a)}
-   const m=Math.hypot(re,im),f=k*SR/N;num+=f*m;den+=m;if(m>peakM){peakM=m;peakF=f}}
-  return {kind,onsetMs:+(onset/SR*1000).toFixed(1),durationMs:+((last-onset)/SR*1000).toFixed(1),
-   peak:+peak.toFixed(3),rms:+rms.toFixed(4),centroidHz:Math.round(num/den),peakHz:Math.round(peakF)}
+   const mag=Math.hypot(re,im)/N,f=k*SR/N;centroidNum+=f*mag;centroidDen+=mag;if(mag>peakM){peakM=mag;peakF=f}
+   const w=Math.pow(10,Aw(f)/20);aEnergy+=mag*mag*w*w}
+  const aRms=Math.sqrt(aEnergy/2);
+  return {kind,hp:!!hp,onsetMs:+(onset/SR*1000).toFixed(1),durationMs:+((last-onset)/SR*1000).toFixed(1),
+   peak:+peak.toFixed(4),rms:+rms.toFixed(4),centroidHz:Math.round(centroidNum/centroidDen),peakHz:Math.round(peakF),
+   aWeightedRmsDb:+ (20*Math.log10(aRms+1e-12)).toFixed(1)}
  }
- return {whoosh:await render('whoosh',8),bump:await render('bump'),sampleRate:SR}
+ const full={},hp={};
+ for(const k of ['whoosh','bump']){full[k]=await render(k,k==='whoosh'?8:0,false);hp[k]=await render(k,k==='whoosh'?8:0,true)}
+ return {full,hp400:hp,sampleRate:SR,
+  note:'full = shipped chain; hp400 = same chain with a 400 Hz high-pass, a stand-in for a phone speaker that cannot reproduce the 150-60 Hz thud'}
 })()`);
 
 // ---- visual onset, measured in-page (CDP polling would measure the harness, not the game):

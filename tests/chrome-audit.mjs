@@ -74,6 +74,7 @@ for (const vp of [{w: 390, h: 844, dpr: 2, name: '390x844'}, {w: 412, h: 915, dp
         hintGlyph:cs(hint.querySelector('svg')).stroke,hintBg:cs(hint).backgroundColor,
         gridGlyph:cs(grid.querySelector('svg')).stroke,gridBg:cs(grid).backgroundColor,
         badgeBg:cs(badge).backgroundColor,badgeColor:cs(badge).color,
+        heartFill:cs(document.querySelector('.hearts path')).fill,
         boardCss:[cv.style.width,cv.style.height],boardPx:[cv.width,cv.height],
         footerH:Math.round(document.querySelector('footer').getBoundingClientRect().height),
         labels:[...document.querySelectorAll('footer .lbl')].map(e=>e.textContent),
@@ -89,13 +90,15 @@ for (const vp of [{w: 390, h: 844, dpr: 2, name: '390x844'}, {w: 412, h: 915, dp
     const gridShot = await shot(`${vp.name}-L${level}-grid`);
     await tapEl('#gridBtn');
     await sleep(200);
+    let hintShot = null;
+    if (level === 1) { await tapEl('#hintBtn'); await sleep(500); hintShot = await shot(`${vp.name}-L1-hint`); }
     out['L' + level] = {
       styles: s,
       contrast: {tip: ratio(s.tipColor, s.paper), body: ratio(s.bodyColor, s.paper), lvl: ratio(s.lvlColor, s.paper),
-        hintGlyph: ratio(s.hintGlyph, s.hintBg), gridGlyph: ratio(s.gridGlyph, s.gridBg), badgeText: ratio(s.badgeColor, s.badgeBg)},
+        hintGlyph: ratio(s.hintGlyph, s.hintBg), gridGlyph: ratio(s.gridGlyph, s.gridBg), badgeText: ratio(s.badgeColor, s.badgeBg), hearts: ratio(s.heartFill, s.paper)},
       canvas: {pixels: s.boardPx[0] * s.boardPx[1], idleChanged: floor, gridChanged: gridDelta, gridOn: gridState,
         gridSharePct: +(100 * gridDelta / (s.boardPx[0] * s.boardPx[1])).toFixed(3)},
-      screenshots: {board: boardShot, gridOn: gridShot}
+      screenshots: {board: boardShot, gridOn: gridShot, hint: hintShot}
     };
   }
   res.viewports[vp.name] = out;
