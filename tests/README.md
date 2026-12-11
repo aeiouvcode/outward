@@ -14,3 +14,11 @@ to it, and both are cheap:
 
 See notes/CANARY_STALE_SHEET_2026-12-10.md for the canary these cases came from, and
 CARRY-FORWARD.md for the requirement that the private V4 line keeps the same guard.
+
+`node tests/free-set.mjs /tmp/free-set.json` is the freedom instrument: per level it
+reports the mean number of legal moves at each step of a solve, the share of steps with
+exactly one legal move, the longest blocker chain, and any board whose solve stalls or
+whose arrows block each other in a loop. It runs three synthetic boards first whose
+answers are known by construction (a three-arrow chain must read 1.0, three free arrows
+2.0, two arrows pointing into each other must read stuck), and exits non-zero if they
+come back wrong, so a silent pass is not possible.
