@@ -90,3 +90,27 @@ that they match is a claim about hue family, not about identical hex.
   docH unchanged from the chrome pass
 - `node tests/stale-callback-race.mjs` - pass, 5 cases, 0 console errors
 - `node tests/csp-hash.mjs --write` after both edits (style and script)
+
+## 3. Stars off the error red
+
+Red was doing two jobs: a blocked arrow on the board and the three stars on the
+win card - the reward a player most wants to see, in the colour that means you lost
+something. The stars are now `#5B4535`, the sheet's own ink, the same brown as the
+heading, the caption and the Next level button, so the card reads as one object and
+no new hue is introduced.
+
+Accepted on two frames side by side, same viewport, same session, both real touch
+(`/downloads/outward-colour-audit-blocked-vs-win.png`): red appears on the blocked
+arrow and nowhere on the win card.
+
+What each colour is allowed to mean:
+
+| colour | meaning |
+|---|---|
+| `#5B4535` ink | arrows, sheet text, CTA, stars - the material and the voice |
+| `#C0462F` red | a blocked arrow, nothing else |
+| `#A8742A` ochre | a shackled arrow |
+| `#3F93D6` blue | the hint highlight; badge `#2F6F9B` is the same signal darker for white text |
+| `#7FAECB` pale blue | a frozen arrow (a state, not a count) |
+| `#6E5A8C` plum | lives |
+| `#D9C9B3` / `#B9A68F` | empty star outline, lost heart - both mean "absent" |
