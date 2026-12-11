@@ -92,7 +92,8 @@ const INSTALL = `window.__rdr=(()=>{
   return {coverage:tot?+(ink/tot).toFixed(3):0,width:wn?+(ws/wn).toFixed(2):0,
    rgb:cn?[Math.round(cr/cn),Math.round(cg/cn),Math.round(cb/cn)]:[0,0,0],
    on:on.length?+mean(on).toFixed(2):null,off:off.length?+mean(off).toFixed(2):null,
-   gaps:off.length,offMin:off.length?+Math.min.apply(null,off).toFixed(2):null};
+   gaps:off.length,offMin:off.length?+Math.min.apply(null,off).toFixed(2):null,
+   offMax:off.length?+Math.max.apply(null,off).toFixed(2):null};
  }
  function classify(rows){
   const w=rows.map(r=>r.width).filter(x=>x>0).sort((a,b)=>a-b);
@@ -101,7 +102,7 @@ const INSTALL = `window.__rdr=(()=>{
    const bumped=med&&r.width>1.30*med;
    return {...r,medWidth:med,
     say:(r.coverage<.90?'blocked':(bumped?'bumped':'free')),
-    sayGap:((r.off!==null&&r.off>=.5)||r.coverage<.90?'blocked':(bumped?'bumped':'free'))};});
+    sayGap:((r.offMax!==null&&r.offMax>=.5)||r.coverage<.90?'blocked':(bumped?'bumped':'free'))};});
  }
  return {feat,classify,dst};
 })();'ok'`;
