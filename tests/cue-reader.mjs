@@ -91,12 +91,17 @@ const INSTALL = `window.__rdr=(()=>{
   const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
   return {coverage:tot?+(ink/tot).toFixed(3):0,width:wn?+(ws/wn).toFixed(2):0,
    rgb:cn?[Math.round(cr/cn),Math.round(cg/cn),Math.round(cb/cn)]:[0,0,0],
-   on:on.length?+mean(on).toFixed(2):null,off:off.length?+mean(off).toFixed(2):null};
+   on:on.length?+mean(on).toFixed(2):null,off:off.length?+mean(off).toFixed(2):null,
+   gaps:off.length,offMin:off.length?+Math.min.apply(null,off).toFixed(2):null};
  }
  function classify(rows){
   const w=rows.map(r=>r.width).filter(x=>x>0).sort((a,b)=>a-b);
   const med=w.length?w[Math.floor((w.length-1)/2)]:0;
-  return rows.map(r=>({...r,say:(r.coverage<.90?'blocked':(med&&r.width>1.30*med?'bumped':'free')),medWidth:med}));
+  return rows.map(r=>{
+   const bumped=med&&r.width>1.30*med;
+   return {...r,medWidth:med,
+    say:(r.coverage<.90?'blocked':(bumped?'bumped':'free')),
+    sayGap:((r.off!==null&&r.off>=.5)||r.coverage<.90?'blocked':(bumped?'bumped':'free'))};});
  }
  return {feat,classify,dst};
 })();'ok'`;
@@ -211,6 +216,9 @@ for (const L of LEVELS) {
     const sayFree = r.say === 'free';
     if (r.truth === 'free') { sayFree ? tp++ : fn++; } else if (r.truth === 'blocked') { sayFree ? fp++ : tn++; }
   }
+  let gt = 0, gtn = 0, gfp = 0, gfn = 0;
+  for (const r of plain) { const sayFree = r.sayGap === 'free';
+    if (r.truth === 'free') { sayFree ? gt++ : gfn++; } else if (r.truth === 'blocked') { sayFree ? gfp++ : gtn++; } }
   const nFree = tp + fn, nBlocked = fp + tn;
   const sens = nFree ? tp / nFree : null, spec = nBlocked ? tn / nBlocked : null;
   const bal = sens !== null && spec !== null ? (sens + spec) / 2 : null;
@@ -245,6 +253,10 @@ for (const L of LEVELS) {
     sensitivity: sens === null ? null : +sens.toFixed(3),
     specificity: spec === null ? null : +spec.toFixed(3),
     balancedAccuracy: bal === null ? null : +bal.toFixed(3),
+    balancedAccuracyGap: (nFree && nBlocked) ? +(((gt / nFree) + (gtn / nBlocked)) / 2).toFixed(3) : null,
+    gapSensitivity: nFree ? +(gt / nFree).toFixed(3) : null,
+    gapSpecificity: nBlocked ? +(gtn / nBlocked).toFixed(3) : null,
+    gapsMean: plain.length ? +(plain.reduce((n, r) => n + (r.gaps || 0), 0) / plain.length).toFixed(1) : null,
     accuracy: plain.length ? +((tp + tn) / plain.length).toFixed(3) : null,
     majorityChance: plain.length ? +(Math.max(nFree, nBlocked) / plain.length).toFixed(3) : null,
     threeClass: {correct, of: all3.length, accuracy: all3.length ? +(correct / all3.length).toFixed(3) : null, confusion: cm,
@@ -263,7 +275,7 @@ fs.writeFileSync(OUT, JSON.stringify(res, null, 1));
 console.log(JSON.stringify({viewport: res.viewport, selftest: res.selftest.got, levels: res.levels}, null, 1));
 console.log('\n--- table ---');
 for (const [L, r] of Object.entries(res.levels)) {
-  console.log(`L${L} camo ${r.camo} cell ${r.cell} arrows ${r.arrows} plain ${r.plain} free ${r.free} blocked ${r.blocked} | cov free ${r.coverageFree} blocked ${r.coverageBlocked} duty ${r.duty} on ${r.dashOnPx} off ${r.dashOffPx} | contrast ${r.contrastVsFree} | sens ${r.sensitivity} spec ${r.specificity} balAcc ${r.balancedAccuracy} majority ${r.majorityChance} | 3class ${r.threeClass.correct}/${r.threeClass.of}`);
+  console.log(`L${L} camo ${r.camo} lift ${r.freeLift} cell ${r.cell} arrows ${r.arrows} plain ${r.plain} free ${r.free} blocked ${r.blocked} | cov free ${r.coverageFree} blocked ${r.coverageBlocked} duty ${r.duty} on ${r.dashOnPx} off ${r.dashOffPx} gaps/arrow ${r.gapsMean} | contrast ${r.contrastVsFree} | balAcc(cov) ${r.balancedAccuracy} balAcc(gap) ${r.balancedAccuracyGap} majority ${r.majorityChance} | 3class ${r.threeClass.correct}/${r.threeClass.of}`);
   console.log('    confusion truth->say ' + JSON.stringify(r.threeClass.confusion));
 }
 chrome.kill(); server.close(); process.exit(0);

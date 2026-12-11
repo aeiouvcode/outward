@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mt5YbdPsxtfEU3phjyWMoTpK/vqeRukEkOqk4arzGSs='; style-src 'sha256-5dzhmPWrBlXeW7X1sq5qX6dbvpvETqIG+gZwdROjz24='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KakHunpjbm9KiCS07XReZHdAh02/GGSyUNtHfbhVmrg='; style-src 'sha256-5dzhmPWrBlXeW7X1sq5qX6dbvpvETqIG+gZwdROjz24='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#F3EBDD">
 <title>Outward</title>
@@ -241,11 +241,17 @@ function stuckSet(G){const own=Int16Array.from(G.own),alive=G.sn.map(()=>true);l
 // ---------- state + rendering ----------
 const S={L:1,G:null,hearts:3,hints:3,done:false,moves:0,misses:0,grid:false,anim:[],hint:-1,guide:-1,flash:new Map(),preview:false,gen:0,pending:null};
 // The blocked cue. An arrow whose ray is stopped is drawn dashed in rust; a free arrow is
-// solid ink. The camouflage dial fades that cue to nothing across levels 8 to 60 - the gap
-// closes to zero and the rust walks all the way to the ink - so from level 60 on a blocked
-// arrow is drawn exactly like a free one and the read is unaided. A bumped arrow (tapped
-// while blocked) is a third state and never fades: solid, heavier, darker, tail disc.
-const camo=()=>Math.max(0,Math.min(1,(S.L-8)/52));
+// solid ink and, while the cue is strong, a little heavier - the actionable set should be the
+// loud one, not the set the player cannot touch. Both sides are on the same dial: as camo
+// rises the dash gap closes, the rust walks toward the ink and the free arrow's extra weight
+// goes away. The dial stops at 0.85 (level 53) rather than 1.00, because below about one
+// device pixel of gap the dash stops carrying any information while the parameter keeps
+// moving; capped, the hardest level still has about 1.4 device px of gap and is a read rather
+// than a scan. A bumped arrow (tapped while blocked) is a third state and never fades:
+// solid, heavier, darker, tail disc.
+const camo=()=>Math.max(0,Math.min(.85,(S.L-8)/52));
+const freeLift=()=>.20*(1-camo()/.85);
+window.__camo=camo;window.__freeLift=freeLift; // instruments read the build's own dial, not a replica
 const BUMPED="#3B2E22";
 const blockedInk=()=>mixHex("#C0462F","#5B4535",camo());
 const blockedDash=()=>{const cm=camo(),on=cell*(.30-.08*cm),off=cell*(.22-.22*cm);return off<.30?null:[on,off]};
@@ -260,7 +266,8 @@ const cx=i=>ox+((i%S.G.C)+.5)*cell,cy=i=>oy+(((i/S.G.C)|0)+.5)*cell;
 function pathPts(s,off){// points along track (cells + exit ray) from off to off+len-1
  const G=S.G,n=s.cells.length,d=s.dir,h=s.cells[n-1];const P=k=>{if(k<=n-1){const a=Math.floor(k),b=Math.min(n-1,a+1),t=k-a;return[cx(s.cells[a])*(1-t)+cx(s.cells[b])*t,cy(s.cells[a])*(1-t)+cy(s.cells[b])*t]}const e=k-(n-1);return[cx(h)+DX[d]*e*cell,cy(h)+DY[d]*e*cell]};
  const pts=[P(off)];for(let k=Math.floor(off)+1;k<off+n-1;k++)pts.push(P(k));pts.push(P(off+n-1));return pts}
-function drawSnake(s,off,col,wide,st){const pts=pathPts(s,off);const bumped=st==="bumped";const lw=Math.min(bumped?5.6:4.2,Math.max(1.5,cell*.14)*(bumped?1.6:1));ctx.lineJoin="miter";ctx.lineCap="butt";
+function drawSnake(s,off,col,wide,st){const pts=pathPts(s,off);const bumped=st==="bumped";
+ const base=Math.max(1.5,cell*.14),lw=Math.min(bumped?6:4.6,base*(bumped?1.8:st==="free"?1+freeLift():1));ctx.lineJoin="miter";ctx.lineCap="butt";
  const last=pts[pts.length-1],d=s.dir,ah=Math.min(cell*.32,10),aw=Math.min(cell*.25,7.5);const bx=last[0]-DX[d]*ah*.2,by=last[1]-DY[d]*ah*.2;
  const q=pts.slice();q[q.length-1]=[bx,by];
  const stroke=(c,w)=>{ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(q[0][0],q[0][1]);for(let i=1;i<q.length;i++)ctx.lineTo(q[i][0],q[i][1]);ctx.stroke()};
