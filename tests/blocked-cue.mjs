@@ -42,7 +42,8 @@ class CDP {
 const page = await waitFor(async () => { const a = await (await fetch(`http://127.0.0.1:${DBG}/json`)).json(); return a.find(x => x.type === 'page') || null; });
 const c = new CDP(page.webSocketDebuggerUrl);
 await c.send('Page.enable'); await c.send('Runtime.enable'); await c.send('Log.enable');
-await c.send('Emulation.setDeviceMetricsOverride', {width: 412, height: 915, deviceScaleFactor: 2.625, mobile: true});
+const VW = +(process.env.VW || 412), VH = +(process.env.VH || 915), VDPR = +(process.env.VDPR || 2.625);
+await c.send('Emulation.setDeviceMetricsOverride', {width: VW, height: VH, deviceScaleFactor: VDPR, mobile: true});
 await c.send('Emulation.setTouchEmulationEnabled', {enabled: true, maxTouchPoints: 5});
 
 async function openLevel(L, clear) {
