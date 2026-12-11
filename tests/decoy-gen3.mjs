@@ -24,6 +24,11 @@ if (!src.includes(FS)) throw new Error('free-set loop missing');
 src = src.replace(FS, 'for(let i=0;i<G.sn.length;i++){const s=G.sn[i];if(s.lock)continue;if(!ray(G.own,s.cells,s.dir,i))continue;');
 const CM = 'for(let i=0;i<G.sn.length&&!changed;i++){const s=G.sn[i];if(!s.cells.length||!ray(G.own,s.cells,s.dir,i))continue;';
 if (!src.includes(CM)) throw new Error('cell-moving loop missing');
+const SNAPC = 'const snap=G.sn.map(q=>[q.cells.slice(),q.dir]);';
+if (!src.includes(SNAPC)) throw new Error('snapshot construction missing');
+src = src.replace(SNAPC, 'const snap=G.sn.map(q=>[q.cells.slice(),q.dir,q.lock]);');
+const RB = 'snap.map(([cells,dir])=>({cells:cells.slice(),dir,alive:true,red:false}))';
+src = src.split(RB).join('snap.map(([cells,dir,lock])=>({cells:cells.slice(),dir,lock,alive:true,red:false}))');
 src = src.replace(CM, 'for(let i=0;i<G.sn.length&&!changed;i++){const s=G.sn[i];if(s.lock)continue;if(!s.cells.length||!ray(G.own,s.cells,s.dir,i))continue;');
 
 const SEED = `
