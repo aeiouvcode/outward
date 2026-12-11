@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KakHunpjbm9KiCS07XReZHdAh02/GGSyUNtHfbhVmrg='; style-src 'sha256-5dzhmPWrBlXeW7X1sq5qX6dbvpvETqIG+gZwdROjz24='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fCds/hzHK+saI7sIaJyYWJihcOyMVEHnWAlk4cpUHNo='; style-src 'sha256-5dzhmPWrBlXeW7X1sq5qX6dbvpvETqIG+gZwdROjz24='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#F3EBDD">
 <title>Outward</title>
@@ -123,6 +123,14 @@ function spec(L){
  if(L<=5)return{sh:0,cols:4+L*2,rows:4+L*2,maxLen:4+L*2};
  const sh=1+((L-6)%(SH.length-1));const asp=SH[sh][1];let cols=Math.min(27,18+Math.floor((L-6)*.55));let rows=Math.round(cols*asp);if(rows>36){rows=36;cols=Math.round(36/asp)}rows=Math.max(12,rows);
  return{sh,cols,rows,maxLen:Math.min(26,Math.max(4,Math.round(cols*0.35)))}}
+// The level order. Every board in the set is kept exactly as it was generated - same cells,
+// same arrows, same solver result - and only the number that reaches it changes. The shape is
+// a tent: length climbs to the peak at L45 while the cue is still fading, comes down across
+// L46-58 to the band floor, then rises slowly through the back half where the cue is at its
+// cap, so the game ends on a mid-length board at the weakest cue rather than a long one.
+// Measured on the built series: largest step-to-step change 15 arrows (L2->L3, 13 to 28,
+// which is the largest gap between two counts in the set), mean 3.1.
+const PL=[1,2,9,17,7,10,3,15,4,65,63,6,14,41,21,29,59,55,13,26,95,18,20,100,92,44,37,88,97,42,32,56,68,30,61,66,25,49,80,54,73,90,96,48,84,72,85,78,24,64,60,76,98,67,94,16,12,51,77,89,27,53,69,11,39,99,5,8,45,57,33,75,87,19,81,34,62,93,71,22,23,82,74,79,91,50,46,83,70,35,43,58,47,31,86,38,52,28,40,36];
 function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 
 // ---------- generation: partition mask into snake arrows, then make it solvable ----------
@@ -303,7 +311,7 @@ let raf=0;function loop(){raf=0;const now=performance.now();let busy=false;
 const kick=()=>{if(!raf)raf=requestAnimationFrame(loop)};
 function renderHearts(){$("hearts").innerHTML=Array.from({length:S.maxH},(_,i)=>i).map(i=>i<S.hearts?HEART:HEART.replace("<svg",'<svg class="lost"')).join("")}
 function tips(){if(S.G&&S.G.tw)return TW[S.G.tw][2];return S.L===1?"Tap an arrow with a clear path. It slides out along its own line. A dashed arrow has something in its way.":S.L===2?"The drops are not lives. They count blocked taps - how carefully you looked, not how long you last.":S.L===3?"Everything interlocks. Read which arrows are free before you tap, not after.":""}
-function load(L){const gen=++S.gen;S.L=L;S.G=generate(L);applyTwist(S.G,L);S.gone=0;S.maxH=S.G.tw==="thin"?2:L<10?3:L<30?4:5;S.hearts=S.maxH;S.hints=3;S.done=false;S.moves=0;S.misses=0;S.anim=[];S.hint=-1;S.guide=-1;S.flash.clear();
+function load(L){const gen=++S.gen;S.L=L;S.G=generate(PL[L-1]||L);applyTwist(S.G,L);S.gone=0;S.maxH=S.G.tw==="thin"?2:L<10?3:L<30?4:5;S.hearts=S.maxH;S.hints=3;S.done=false;S.moves=0;S.misses=0;S.anim=[];S.hint=-1;S.guide=-1;S.flash.clear();
  $("lvl").textContent="Level "+L+(S.G.tw?" · "+TW[S.G.tw][0]:"");$("hintN").textContent=S.hints;$("tip").textContent=tips();renderHearts();layout();if(!S.preview)store.set("current",L);
  if(S.G.tw){const seen=store.get("tw",{});if(!seen[S.G.tw]){seen[S.G.tw]=1;store.set("tw",seen);$("twH").textContent=TW[S.G.tw][0];$("twP").textContent=TW[S.G.tw][1];$("twist").classList.add("on")}}
  if(L===1)setTimeout(()=>{if(gen===S.gen&&S.L===1&&!S.moves)showHint(true)},1500)}

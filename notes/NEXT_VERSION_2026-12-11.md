@@ -49,3 +49,41 @@ and does exposure spread widen with level number rather than arrow count rising.
   gap detection only, which is an instrument change with no build change.
 - Generation is untouched by any of the rendering work, so every solver run stays valid until
   the decoys land.
+
+## Built: the level order is a permutation, not a regeneration
+
+Applied in index.html as `PL`, a 100-entry table mapping level number to the board that level
+now loads. `generate`, `applyTwist` and `spec` are byte-identical to the live build, so every
+board keeps its cells, its arrows and its solver result; only the number that reaches it
+changed. Twists stay on the level number, so the twist schedule is where the player expects it.
+
+Read out of the page for all 100 levels at 390x844@3 (`tests/level-order.mjs`, which loads each
+level and reports what actually renders):
+
+| measure | value |
+|---|---|
+| largest step-to-step change | 15 arrows, L2->L3 (13 to 28) |
+| mean step-to-step change | 3.11 arrows |
+| peak | L45, 161 arrows, camo 0.712 |
+| band floor | L58, 59 and 60 all 48 arrows |
+| back half | 48 to 89, rising |
+| L100 | 89 arrows at camo 0.850 |
+| console errors | 0 |
+
+The 15 at L2->L3 is the floor, not a compromise: 13 and 28 are consecutive counts in the set,
+so any ordering that puts 13 anywhere but last costs 15. Every other step in the game is 14 or
+under, and the descent lands on the ramp's first value so L58 and L59 are the same board size.
+
+Tenth means: 29.5 / 60.3 / 98.5 / 120.7 / 137.6 / 75.8 / 51.8 / 63.6 / 72.7 / 82.5.
+
+## Gates on the built order
+
+- csp-hash: script and style both match.
+- core-loop at 390x844@3: level 1 cleared in 7 taps, win sheet, next level, blocked tap, hint,
+  restart inside the win window. No console errors.
+- blocked-cue at L10 (41 arrows) and L60 (48 arrows, the band floor): blocked tap registers, the
+  mark outlives the flash and two more taps, no console errors.
+- cue-reader at L8, L45 and L60: self-test passes; coverage balanced accuracy 1.000 at L8,
+  0.963 at L45 (the 161-arrow peak, misses all on the blocked side, the known sensitivity limit
+  at thin gaps) and 0.500 at the cap where the gap rule reads 0.917. Three-state separation
+  holds: 35/35 at L8, 148/159 at L45.
