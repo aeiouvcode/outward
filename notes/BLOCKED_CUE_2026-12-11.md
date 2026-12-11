@@ -28,7 +28,12 @@ persists while the player keeps working. Verified after two further successful t
 does not.
 
 When `prefers-reduced-motion` lands, the dash is the cue that survives it: the setting
-should degrade the motion and keep the shape, not the other way round.
+should remove the bump and the flash and keep the shape, not the other way round.
+
+Because the mark already holds for the whole level, that is not a degraded mode. It is
+the same game with less movement: every state a player needs to read - blocked, shackled,
+frozen, hinted, lives lost - is still on the board, and nothing that matters is carried
+by an animation. Reduced motion should be stated and shipped in those terms.
 
 ## One related finding, lower severity
 
