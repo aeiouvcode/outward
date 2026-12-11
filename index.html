@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xOU/SJCpjZ3cTWJR7ooK73KWxPbuyjYbmf7tAGhI7vo='; style-src 'sha256-5dzhmPWrBlXeW7X1sq5qX6dbvpvETqIG+gZwdROjz24='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-H7ntEyK241/F4k8IyWpJ/Tm7hgi5YOOpv0AqXj+1jOU='; style-src 'sha256-5dzhmPWrBlXeW7X1sq5qX6dbvpvETqIG+gZwdROjz24='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#F3EBDD">
 <title>Outward</title>
@@ -68,7 +68,7 @@ footer{display:flex;gap:26px;justify-content:center;padding:4px 0 6px}
 <div class="card on" id="title"><div class="sheet"><canvas id="logo"></canvas><h1>Outward</h1><div class="sub">Untangle the board. One arrow at a time.</div><button class="btn cta" id="play">Play</button><div class="ghost" id="cont"></div></div></div>
 <div class="card" id="win"><div class="sheet"><h2 id="winH">Clear</h2><div class="stars" id="stars"></div><p id="winP"></p><button class="btn cta" id="next">Next level</button><button class="btn ghost" id="replay">Replay</button></div></div>
 <div class="card" id="twist"><div class="sheet"><div class="kick">New twist</div><h2 id="twH"></h2><p id="twP"></p><button class="btn cta" id="twGo">Play</button></div></div>
-<div class="card" id="lose"><div class="sheet"><h2>Out of hearts</h2><p>The board resets. Hold an arrow to see where it would go.</p><button class="btn cta" id="retry">Try again</button></div></div>
+<div class="card" id="lose"><div class="sheet"><h2>Too many blocked taps</h2><p>Nothing was lost but the read. Hold an arrow to see where it would go, then tap only what is free.</p><button class="btn cta" id="retry">Try again</button></div></div>
 <script>
 (()=>{
 "use strict";
@@ -276,7 +276,7 @@ let raf=0;function loop(){raf=0;const now=performance.now();let busy=false;
  if(S.hint>=0)busy=true;draw();if(busy)raf=requestAnimationFrame(loop)}
 const kick=()=>{if(!raf)raf=requestAnimationFrame(loop)};
 function renderHearts(){$("hearts").innerHTML=Array.from({length:S.maxH},(_,i)=>i).map(i=>i<S.hearts?HEART:HEART.replace("<svg",'<svg class="lost"')).join("")}
-function tips(){if(S.G&&S.G.tw)return TW[S.G.tw][2];return S.L===1?"Tap an arrow with a clear path. It slides out along its own line.":S.L===2?"Blocked arrows cost a heart. Hold an arrow to see its path.":S.L===3?"Everything interlocks. Find the ones that are free first.":""}
+function tips(){if(S.G&&S.G.tw)return TW[S.G.tw][2];return S.L===1?"Tap an arrow with a clear path. It slides out along its own line.":S.L===2?"The drops are not lives. They count blocked taps - how carefully you looked, not how long you last.":S.L===3?"Everything interlocks. Read which arrows are free before you tap, not after.":""}
 function load(L){const gen=++S.gen;S.L=L;S.G=generate(L);applyTwist(S.G,L);S.gone=0;S.maxH=S.G.tw==="thin"?2:L<10?3:L<30?4:5;S.hearts=S.maxH;S.hints=3;S.done=false;S.moves=0;S.misses=0;S.anim=[];S.hint=-1;S.guide=-1;S.flash.clear();
  $("lvl").textContent="Level "+L+(S.G.tw?" · "+TW[S.G.tw][0]:"");$("hintN").textContent=S.hints;$("tip").textContent=tips();renderHearts();layout();if(!S.preview)store.set("current",L);
  if(S.G.tw){const seen=store.get("tw",{});if(!seen[S.G.tw]){seen[S.G.tw]=1;store.set("tw",seen);$("twH").textContent=TW[S.G.tw][0];$("twP").textContent=TW[S.G.tw][1];$("twist").classList.add("on")}}
