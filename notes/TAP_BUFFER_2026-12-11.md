@@ -33,3 +33,10 @@ is the remaining 0.8%.
 With the buffer in, the solver's sequence clears L5 and L20 in the real game with zero
 misses, which is the validation the shackle levels were missing. L100 still needs a cadence
 the buffer can keep up with, or a deeper buffer.
+
+## Behaviour after the fix, measured
+
+- One deliberate tap: 1 move, 111 arrows to 110, no pending tap left behind after 1.2 s.
+- Two taps on the same arrow 60 ms apart, inside its animation: 1 move, not two - the second
+  is buffered, the arrow is already gone when it would fire, and it is discarded.
+- Nine hundred milliseconds later: still 1 move. Nothing fired late.
