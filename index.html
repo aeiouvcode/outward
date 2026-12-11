@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-H7ntEyK241/F4k8IyWpJ/Tm7hgi5YOOpv0AqXj+1jOU='; style-src 'sha256-5dzhmPWrBlXeW7X1sq5qX6dbvpvETqIG+gZwdROjz24='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dhA5jBz67sbUgV5TR15DdAnF/ip0xcVR6n/PpDTZs2Y='; style-src 'sha256-5dzhmPWrBlXeW7X1sq5qX6dbvpvETqIG+gZwdROjz24='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#F3EBDD">
 <title>Outward</title>
@@ -240,6 +240,12 @@ function stuckSet(G){const own=Int16Array.from(G.own),alive=G.sn.map(()=>true);l
 
 // ---------- state + rendering ----------
 const S={L:1,G:null,hearts:3,hints:3,done:false,moves:0,misses:0,grid:false,anim:[],hint:-1,guide:-1,flash:new Map(),preview:false,gen:0,pending:null};
+// How much a blocked arrow is allowed to look like a free one: 0 at the start of the game,
+// 1 from level 60 on. The dash tightens and the rust moves toward the ink, so late levels
+// have to be read rather than scanned. The distinction never disappears.
+const camo=()=>Math.max(0,Math.min(1,(S.L-8)/52));
+const mixHex=(a,b,t)=>{const p=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));const A=p(a),B=p(b);
+ return "#"+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,"0")).join("")};
 window.__outward=S;
 const cv=$("cv"),ctx=cv.getContext("2d");let cell=10,ox=0,oy=0,dpr=1;
 function layout(){if(!S.G)return;const m=cv.parentElement.getBoundingClientRect();const W=Math.max(100,m.width-4),H=Math.max(100,m.height-4);
@@ -256,15 +262,15 @@ function drawSnake(s,off,col,wide){const pts=pathPts(s,off);const lw=Math.min(4.
  const head=(c,grow)=>{const tx=last[0]+DX[d]*(ah+grow),ty=last[1]+DY[d]*(ah+grow),px=-DY[d],py=DX[d],b2x=last[0]-DX[d]*(ah*.25+grow*.4),b2y=last[1]-DY[d]*(ah*.25+grow*.4);
   ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(b2x+px*(aw+grow),b2y+py*(aw+grow));ctx.lineTo(b2x-px*(aw+grow),b2y-py*(aw+grow));ctx.closePath();ctx.fill()};
  if(wide){const wc=wide===true?"#FFFDF8":wide;stroke(wc,lw+Math.min(9,cell*.3));head(wc,Math.min(4,cell*.12))}
- if(s.red){const dl=Math.max(3,cell*.3),gl=Math.max(2.6,cell*.22);ctx.setLineDash([dl,gl])}
+ if(s.red){const cm=camo(),dl=Math.max(2,cell*(.30-.14*cm)),gl=Math.max(1,cell*(.22-.14*cm));ctx.setLineDash([dl,gl])}
  stroke(col,lw);if(s.red)ctx.setLineDash([]);head(col,0);
  if(s.shackle&&!s.red){const m=pts[Math.floor(pts.length/2)],rr=Math.max(3,cell*.26);ctx.lineWidth=Math.max(1.4,lw*.8);ctx.strokeStyle=col;ctx.beginPath();ctx.arc(m[0]-rr*.45,m[1],rr*.62,0,7);ctx.stroke();ctx.beginPath();ctx.arc(m[0]+rr*.45,m[1],rr*.62,0,7);ctx.stroke()}}
 function draw(){const G=S.G;if(!G)return;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,cv.width,cv.height);
  if(S.grid){ctx.fillStyle="rgba(91,69,53,.38)";for(let i=0;i<G.C*G.R;i++)if(G.mask[i]){ctx.beginPath();ctx.arc(cx(i),cy(i),Math.max(1.2,cell*.055),0,7);ctx.fill()}}
  if(S.guide>=0&&G.sn[S.guide].alive){const s=G.sn[S.guide],h=s.cells[s.cells.length-1],b=blockerOf(G,S.guide);const len=b?b.k-.5:Math.max(G.C,G.R);ctx.setLineDash([cell*.25,cell*.22]);ctx.lineWidth=Math.max(1.2,cell*.08);ctx.strokeStyle=b?"#C0462F":"#3F93D6";ctx.beginPath();ctx.moveTo(cx(h),cy(h));ctx.lineTo(cx(h)+DX[s.dir]*len*cell,cy(h)+DY[s.dir]*len*cell);ctx.stroke();ctx.setLineDash([])}
  const now=performance.now();
- G.sn.forEach((s,i)=>{if(!s.alive||s.moving)return;const fl=S.flash.get(i);let col=s.red?"#C0462F":"#5B4535";if(fl&&now<fl)col="#9C7A5E";const off=s.bump?s.bump.off:0;if(s.frozen&&!s.red)drawSnake(s,off,"#7FAECB","#DDEBF2");else if(s.shackle&&!s.red&&i!==S.hint&&!(fl&&now<fl))drawSnake(s,off,"#B07A2A","#F3E3C4");else drawSnake(s,off,i===S.hint?"#3F93D6":col,i===S.hint)});
- for(const a of S.anim)drawSnake(a.s,a.off,a.s.red?"#C0462F":"#5B4535",false)}
+ G.sn.forEach((s,i)=>{if(!s.alive||s.moving)return;const fl=S.flash.get(i);let col=s.red?mixHex("#C0462F","#5B4535",.7*camo()):"#5B4535";if(fl&&now<fl)col="#9C7A5E";const off=s.bump?s.bump.off:0;if(s.frozen&&!s.red)drawSnake(s,off,"#7FAECB","#DDEBF2");else if(s.shackle&&!s.red&&i!==S.hint&&!(fl&&now<fl))drawSnake(s,off,"#B07A2A","#F3E3C4");else drawSnake(s,off,i===S.hint?"#3F93D6":col,i===S.hint)});
+ for(const a of S.anim)drawSnake(a.s,a.off,a.s.red?mixHex("#C0462F","#5B4535",.7*camo()):"#5B4535",false)}
 let raf=0;function loop(){raf=0;const now=performance.now();let busy=false;
  for(const a of S.anim){const t=Math.min(1,(now-a.t0)/a.dur);a.off=a.total*(t*t*(1.6-.6*t));if(t<1)busy=true;else a.fin=true}
  S.anim=S.anim.filter(a=>!a.fin);
