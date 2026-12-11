@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-O8Qq4pOCWgS4qbbWw5O9Pv6g0g4ca11iYrYQ0KM4W34='; style-src 'sha256-5dzhmPWrBlXeW7X1sq5qX6dbvpvETqIG+gZwdROjz24='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-IeB0umC+exHPhq6wE4v+bygZoBn4BiffxgZra4pnIDY='; style-src 'sha256-5dzhmPWrBlXeW7X1sq5qX6dbvpvETqIG+gZwdROjz24='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#F3EBDD">
 <title>Outward</title>
@@ -178,7 +178,9 @@ function drawSnake(s,off,col,wide){const pts=pathPts(s,off);const lw=Math.min(4.
  const head=(c,grow)=>{const tx=last[0]+DX[d]*(ah+grow),ty=last[1]+DY[d]*(ah+grow),px=-DY[d],py=DX[d],b2x=last[0]-DX[d]*(ah*.25+grow*.4),b2y=last[1]-DY[d]*(ah*.25+grow*.4);
   ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(b2x+px*(aw+grow),b2y+py*(aw+grow));ctx.lineTo(b2x-px*(aw+grow),b2y-py*(aw+grow));ctx.closePath();ctx.fill()};
  if(wide){const wc=wide===true?"#FFFDF8":wide;stroke(wc,lw+Math.min(9,cell*.3));head(wc,Math.min(4,cell*.12))}
- stroke(col,lw);head(col,0);
+ if(s.red){const dl=Math.max(3,cell*.3),gl=Math.max(2.6,cell*.22);ctx.setLineDash([dl,gl])}
+ stroke(col,lw);if(s.red)ctx.setLineDash([]);head(col,0);
+ if(s.red){const tx=last[0]+DX[d]*(ah+5),ty=last[1]+DY[d]*(ah+5),px=-DY[d],py=DX[d],L=Math.min(cell*.36,12);ctx.lineWidth=Math.max(2,lw*1.15);ctx.strokeStyle=col;ctx.beginPath();ctx.moveTo(tx+px*L,ty+py*L);ctx.lineTo(tx-px*L,ty-py*L);ctx.stroke()}
  if(s.shackle&&!s.red){const m=pts[Math.floor(pts.length/2)],rr=Math.max(3,cell*.26);ctx.lineWidth=Math.max(1.4,lw*.8);ctx.strokeStyle=col;ctx.beginPath();ctx.arc(m[0]-rr*.45,m[1],rr*.62,0,7);ctx.stroke();ctx.beginPath();ctx.arc(m[0]+rr*.45,m[1],rr*.62,0,7);ctx.stroke()}}
 function draw(){const G=S.G;if(!G)return;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,cv.width,cv.height);
  if(S.grid){ctx.fillStyle="rgba(91,69,53,.38)";for(let i=0;i<G.C*G.R;i++)if(G.mask[i]){ctx.beginPath();ctx.arc(cx(i),cy(i),Math.max(1.2,cell*.055),0,7);ctx.fill()}}
