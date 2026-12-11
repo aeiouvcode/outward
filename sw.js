@@ -2,7 +2,9 @@
 // new build always wins when the network answers and the cache is only a fallback. Icons and the
 // manifest are cache-first. Old caches are deleted on activate.
 const V = 'outward-v1';
-const SHELL = ['./icon-192.png', './icon-512.png', './icon-180.png', './manifest.webmanifest'];
+// the page itself is precached as well, so the FIRST visit leaves a usable offline copy rather
+// than only the second one. It is overwritten on every successful navigation.
+const SHELL = ['./index.html', './icon-192.png', './icon-512.png', './icon-180.png', './manifest.webmanifest'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });

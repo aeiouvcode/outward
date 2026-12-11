@@ -12,7 +12,7 @@ const ROOT = process.cwd(), PORT = 19007, DBG = 19347;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const MIME = {'.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.webmanifest': 'application/manifest+json'};
 
-let PAGE = fs.readFileSync(path.join(ROOT, 'index.html'));
+let PAGE = Buffer.from(fs.readFileSync(path.join(ROOT, 'index.html')).toString().replace('</title>', '</title><!-- build-A -->'));
 let dead = false;
 const server = http.createServer((req, res) => {
   if (dead) { res.destroy(); return; }
@@ -59,20 +59,30 @@ out.steps.regs = await c.ev('navigator.serviceWorker.getRegistrations().then(r =
 out.steps.caches = await c.ev('caches.keys()');
 out.steps.shell = await c.ev(`caches.open('outward-v1').then(c => c.keys()).then(ks => ks.map(k => k.url.split('/').pop()))`);
 
-// 2. a NEW build on the same URL must appear on reload
-PAGE = Buffer.from(PAGE.toString().replace('</title>', '</title><!-- build-two -->'));
+// 2. a NEW build on the same URL must appear on reload, and must REPLACE the cached copy
+const cached = () => c.ev(`caches.open('outward-v1').then(c => c.match('./index.html')).then(r => r ? r.text() : '')`);
+out.steps.cachedAfterFirstLoad = (await cached()).includes('build-A');
+PAGE = Buffer.from(PAGE.toString().replace('build-A', 'build-B'));
 await c.send('Page.reload', {ignoreCache: false});
 await waitFor(async () => await c.ev('!!(window.__outward && __outward.G)'));
-out.steps.newBuildVisible = await c.ev(`document.documentElement.outerHTML.includes('build-two')`);
+out.steps.newBuildVisible = await c.ev(`document.documentElement.outerHTML.includes('build-B')`);
+// THE ASSERTION: the fallback copy is the build the user last loaded, never an older one
+const after = await cached();
+out.steps.cacheHoldsNewBuild = after.includes('build-B');
+out.steps.cacheHoldsNoOlderBuild = !after.includes('build-A');
 
-// 3. server dead: the cached page must still come up
+// 3. server dead: the page must come up from cache as the LAST build, not the first
 dead = true;
 await c.send('Page.reload', {ignoreCache: false});
 await sleep(1200);
 out.steps.offlineBoots = await c.ev('!!(window.__outward && __outward.G)').catch(() => false);
-out.steps.offlineMarker = await c.ev(`document.documentElement.outerHTML.includes('build-two')`).catch(() => false);
+out.steps.offlineIsNewBuild = await c.ev(`document.documentElement.outerHTML.includes('build-B')`).catch(() => false);
+out.steps.offlineIsNotOldBuild = await c.ev(`!document.documentElement.outerHTML.includes('build-A')`).catch(() => false);
 out.logs = c.logs;
-out.pass = out.steps.controlled === true && out.steps.newBuildVisible === true && out.steps.offlineBoots === true;
+const need = ['controlled','cachedAfterFirstLoad','newBuildVisible','cacheHoldsNewBuild','cacheHoldsNoOlderBuild','offlineBoots','offlineIsNewBuild','offlineIsNotOldBuild'];
+out.assertions = need.map(k => ({name: k, ok: out.steps[k] === true}));
+out.failed = out.assertions.filter(a => !a.ok).map(a => a.name);
+out.pass = out.failed.length === 0;
 console.log(JSON.stringify(out, null, 1));
 try { chrome.kill('SIGKILL'); } catch {}
 server.close();
