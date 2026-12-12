@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fbTT2kLiJAbYTTpgpONnLfd16YxIVvVecNQ2A2EfmC8=' 'self'; style-src 'sha256-5dzhmPWrBlXeW7X1sq5qX6dbvpvETqIG+gZwdROjz24='; img-src data: 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fbTT2kLiJAbYTTpgpONnLfd16YxIVvVecNQ2A2EfmC8=' 'self'; style-src 'sha256-dHMoFXV6JaFmfeHULe0OdyX+NcLdgFbiM1mMIPi4Kkc='; img-src data: 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#F3EBDD">
 <title>Outward</title>
@@ -29,27 +29,27 @@ header{width:100%;max-width:620px;display:grid;grid-template-columns:44px 1fr 44
 .hearts .pop{transform:scale(1.35)}
 main{flex:1;width:100%;display:flex;align-items:center;justify-content:center;min-height:0}
 canvas{display:block;touch-action:none}
-.tip{height:36px;max-width:340px;text-align:center;color:var(--ink);font-size:14px}
+.tip{height:auto;min-height:36px;max-width:340px;text-align:center;color:var(--ink);font-size:14px}
 footer{display:flex;gap:26px;justify-content:center;padding:4px 0 6px}
-.round{width:56px;height:56px;border-radius:50%;background:#FBF6EE;box-shadow:0 1px 0 #fff inset,0 2px 0 rgba(91,69,53,.14),0 6px 14px rgba(91,69,53,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative;transition:transform .12s}
-.round .lbl{font:600 9px/1 system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--ink)}
+.round{width:60px;height:60px;border-radius:50%;background:#FBF6EE;box-shadow:0 1px 0 #fff inset,0 2px 0 rgba(91,69,53,.14),0 6px 14px rgba(91,69,53,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;position:relative;transition:transform .12s}
+.round .lbl{font:600 12px/1 system-ui,sans-serif;letter-spacing:0;text-transform:uppercase;color:var(--ink)}
 .round:active{transform:scale(.93)}
 .round svg{width:24px;height:24px;fill:none;stroke:var(--ink);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.round .n{position:absolute;right:-2px;top:-2px;min-width:20px;height:20px;border-radius:10px;background:#2F6F9B;color:#fff;font:700 11px/20px system-ui;text-align:center}
+.round .n{position:absolute;right:-2px;top:-2px;min-width:20px;height:20px;border-radius:10px;background:#2F6F9B;color:#fff;font:700 12px/20px system-ui;text-align:center}
 .round.on{background:#EFE3D0}
 .card{position:fixed;inset:0;display:grid;place-items:center;background:rgba(243,235,221,.8);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);opacity:0;pointer-events:none;transition:opacity .35s}
 .card.on{opacity:1;pointer-events:auto}
 .sheet{width:min(320px,86vw);padding:28px 24px 22px;border-radius:24px;background:#FBF6EE;box-shadow:0 20px 50px rgba(91,69,53,.18),0 2px 0 rgba(91,69,53,.12);text-align:center;transform:translateY(10px);transition:transform .45s cubic-bezier(.2,1.2,.4,1)}
 .card.on .sheet{transform:none}
-.kick{font:600 12px/1 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#3F93D6;margin-bottom:10px}
+.kick{font:600 12px/1 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#2F6F9B;margin-bottom:10px}
 .sheet h2{margin:0 0 6px;font:500 30px/1.1 ui-serif,Georgia,serif}
-.sheet p{margin:0 0 18px;color:#8C7865}
+.sheet p{margin:0 0 18px;color:#76624E}
 .cta{display:block;width:100%;padding:14px;border-radius:16px;background:var(--ink);color:#FBF6EE;font-weight:600;box-shadow:0 3px 0 #3b2c21}
 .cta:active{transform:translateY(2px);box-shadow:0 1px 0 #3b2c21}
-.ghost{display:block;width:100%;margin-top:10px;padding:10px;color:#8C7865;font-size:14px}
+.ghost{display:block;width:100%;margin-top:10px;padding:10px;color:#76624E;font-size:14px}
 #title .sheet{background:transparent;box-shadow:none}
 #title h1{margin:14px 0 0;font:400 56px/1 ui-serif,Georgia,serif;letter-spacing:-.02em}
-#title .sub{margin:10px 0 30px;color:#8C7865}
+#title .sub{margin:10px 0 30px;color:#76624E}
 #logo{width:120px;height:120px}
 .stars{display:flex;justify-content:center;gap:10px;margin:4px 0 16px}.stars svg{width:22px;height:22px}
 </style>
