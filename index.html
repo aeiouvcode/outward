@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-di4gk00aT1mrAhJAi3U3hoD02wqEfyYHPYNb+qsbwII=' 'self'; style-src 'sha256-x05ekXYo+/Tcu8vNnj7nrxJIDGjiRioAU0H5E1LhIKw='; img-src data: 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6Cos58so3EpQVutfpXchui3LiruqYLs1gaxOt0iRXKs=' 'self'; style-src 'sha256-x05ekXYo+/Tcu8vNnj7nrxJIDGjiRioAU0H5E1LhIKw='; img-src data: 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#F3EBDD">
 <title>Outward</title>
@@ -351,6 +351,7 @@ function showHint(free){if(S.done)return;const r=removable();if(!r.length)return
  let best=r[0],bs=-1;const G=S.G;for(const i of r){const save=G.sn[i].cells.slice();save.forEach(c=>G.own[c]=-1);G.sn[i].alive=false;const n=removable().length;G.sn[i].alive=true;save.forEach(c=>G.own[c]=i);if(n>bs){bs=n;best=i}}
  S.hint=best;Snd.hint();kick()}
 function tapArrow(i){const G=S.G,s=G.sn[i];if(S.done||!s||!s.alive)return;
+ if(s.cool&&performance.now()<s.cool)return; // one charged mistake per arrow per bump: a double tap replays through S.pending and would be charged twice
  if(s.moving||s.bump){if(!S.pending)S.pending={i,t:performance.now()};kick();return}
  const gen=S.gen;
  if(s.frozen){s.bump={off:0,dist:.18,t0:performance.now(),dur:260};Snd.tick();$("tip").textContent="Frozen. It thaws after "+Math.max(1,3-S.gone)+" more arrow"+(3-S.gone===1?"":"s")+" leave.";kick();return}
@@ -376,7 +377,7 @@ function tapArrow(i){const G=S.G,s=G.sn[i];if(S.done||!s||!s.alive)return;
   const h=s.cells[s.cells.length-1],x=h%G.C,y=(h/G.C)|0;const toEdge=s.dir===1?G.C-x:s.dir===3?x+1:s.dir===2?G.R-y:y+1;const total=toEdge+s.cells.length+1;
   S.anim.push({s,off:0,total,t0:performance.now(),dur:260+total*26});Snd.whoosh(s.cells.length);kick();
   if(!G.sn.some(q=>q.alive))setTimeout(()=>{if(gen===S.gen)win()},300+total*26);return}
- S.misses++;S.hearts--;s.red=true;s.bump={off:0,dist:Math.max(0,b.k-1)+.35,t0:performance.now(),dur:380+b.k*30};S.flash.set(b.o,performance.now()+160+b.k*30+220);Snd.bump();
+ S.misses++;S.hearts--;s.red=true;s.bump={off:0,dist:Math.max(0,b.k-1)+.35,t0:performance.now(),dur:380+b.k*30};s.cool=performance.now()+s.bump.dur+60;S.flash.set(b.o,performance.now()+160+b.k*30+220);Snd.bump();
  if(navigator.vibrate)try{navigator.vibrate([16,40,16])}catch(e){}
  const hv=S.hearts;setTimeout(()=>{if(gen!==S.gen)return;renderHearts();const el=$("hearts").children[hv];if(el){el.classList.add("pop");setTimeout(()=>el.classList.remove("pop"),300)}},150+b.k*25);kick();
  if(S.hearts<=0){S.done=true;setTimeout(()=>{if(gen===S.gen)$("lose").classList.add("on")},700)}}
