@@ -20,7 +20,7 @@ const {generate, applyTwist, PL, DX, DY} = new Function(html.slice(a, b) + '\nre
 let seed = 12345;
 const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
 
-function play(G, choose, rule) {
+function play(G, choose, rule, allowance) {
   const sn = G.sn.map(s => ({cells: s.cells.slice(), dir: s.dir, shackle: !!s.shackle, frozen: !!s.frozen, alive: true}));
   const own = Int16Array.from(G.own);
   const blocked = i => { const s = sn[i], h = s.cells[s.cells.length - 1], d = s.dir;
@@ -49,7 +49,7 @@ function play(G, choose, rule) {
       if (rule === 'charge-board') charges++;
       else if (rule === 'charge-mistake' && alternativeExists) charges++;
     }
-    if (charges > 3) return {charges, lost: true, taps};
+    if (charges > allowance) return {charges, lost: true, taps};
     const s = sn[pick.i]; taps++;
     if (s.shackle) { s.shackle = false; continue; }
     s.alive = false; gone++;
@@ -59,25 +59,27 @@ function play(G, choose, rule) {
   return {charges, lost: false, taps};
 }
 
-const players = {
-  perfect: f => f.slice().sort((p, q) => q.e - p.e || q.cells - p.cells)[0],
-  // a player who reads most of the time but not always: best three times in four, the obvious
-  // move the fourth time. This is the profile that should pay a little and rarely lose.
-  good: f => (rnd() < 0.75 ? f.slice().sort((p, q) => q.e - p.e || q.cells - p.cells)[0]
-                           : f.slice().sort((p, q) => q.cells - p.cells)[0]),
-  sloppy: f => f.slice().sort((p, q) => q.cells - p.cells)[0],
-};
+// Profiles are named by what they measurably do, not by how they feel: the old names ("good",
+// "sloppy") asserted a property the profile did not have and then did the reasoning for the
+// reader. errs-N means N taps in a hundred take the longest free arrow instead of the one that
+// frees most.
+const errs = n => f => (rnd() >= n / 100 ? f.slice().sort((p, q) => q.e - p.e || q.cells - p.cells)[0]
+                                         : f.slice().sort((p, q) => q.cells - p.cells)[0]);
+const players = {errs_0: errs(0), errs_25: errs(25), errs_100: errs(100)};
+const realAllowance = L => (L % 20 === 15 ? 2 : L < 10 ? 3 : L < 30 ? 4 : 5);
 console.log('charge-mistake, swept by how often the player takes the obvious move instead of the best:');
-for (const p of [0, 0.01, 0.02, 0.05, 0.10, 0.25, 1.0]) {
-  const fn = f => (rnd() >= p ? f.slice().sort((x, y) => y.e - x.e || y.cells - x.cells)[0]
-                              : f.slice().sort((x, y) => y.cells - x.cells)[0]);
-  let charges = 0, lost = 0;
-  for (let L = 1; L <= 100; L++) {
-    const G = generate(PL[L - 1] || L); applyTwist(G, L);
-    const r = play(G, fn, 'charge-mistake');
-    charges += r.charges; if (r.lost) lost++;
+for (const [label, allow] of [['3 drops flat', () => 3], ['5 drops flat', () => 5], ['the game\'s own ramp', realAllowance]]) {
+  const out = [];
+  for (const p of [0, 1, 2, 5, 10, 25, 100]) {
+    const fn = errs(p);
+    let lost = 0;
+    for (let L = 1; L <= 100; L++) {
+      const G = generate(PL[L - 1] || L); applyTwist(G, L);
+      if (play(G, fn, 'charge-mistake', allow(L)).lost) lost++;
+    }
+    out.push(`errs ${p}%: ${lost}`);
   }
-  console.log(`  errs on ${String(Math.round(p * 100)).padStart(3)} percent of taps: charges per level ${(charges / 100).toFixed(2)}, levels lost ${lost} of 100`);
+  console.log(`  ${label.padEnd(20)} ${out.join('  ')}`);
 }
 console.log('');
 for (const rule of ['charge-board', 'charge-mistake']) {
@@ -86,7 +88,7 @@ for (const rule of ['charge-board', 'charge-mistake']) {
     let charges = 0, lost = 0;
     for (let L = 1; L <= 100; L++) {
       const G = generate(PL[L - 1] || L); applyTwist(G, L);
-      const r = play(G, fn, rule);
+      const r = play(G, fn, rule, 3);
       charges += r.charges; if (r.lost) lost++;
     }
     console.log(`  ${name.padEnd(8)} charges per level ${(charges / 100).toFixed(2)}   levels lost ${lost} of 100`);

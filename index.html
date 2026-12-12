@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3YHukmb6MccZQ8wPH9UT/c8tVHDftZ8zRXsP6T3cNZY=' 'self'; style-src 'sha256-5dzhmPWrBlXeW7X1sq5qX6dbvpvETqIG+gZwdROjz24='; img-src data: 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fbTT2kLiJAbYTTpgpONnLfd16YxIVvVecNQ2A2EfmC8=' 'self'; style-src 'sha256-5dzhmPWrBlXeW7X1sq5qX6dbvpvETqIG+gZwdROjz24='; img-src data: 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#F3EBDD">
 <title>Outward</title>
@@ -318,7 +318,7 @@ let raf=0;function loop(){raf=0;const now=performance.now();let busy=false;
 const kick=()=>{if(!raf)raf=requestAnimationFrame(loop)};
 function renderHearts(){$("hearts").innerHTML=Array.from({length:S.maxH},(_,i)=>i).map(i=>i<S.hearts?HEART:HEART.replace("<svg",'<svg class="lost"')).join("")}
 function tips(){if(S.G&&S.G.tw)return TW[S.G.tw][2];return S.L===1?"Tap an arrow with a clear path. It slides out along its own line. A dashed arrow has something in its way.":S.L===2?"The drops are not lives. They count blocked taps - how carefully you looked, not how long you last.":S.L===3?"Everything interlocks. Read which arrows are free before you tap, not after.":""}
-function load(L){const gen=++S.gen;S.L=L;S.G=generate(PL[L-1]||L);applyTwist(S.G,L);S.gone=0;S.maxH=S.G.tw==="thin"?2:L<10?3:L<30?4:5;S.hearts=S.maxH;S.hints=3;S.done=false;S.moves=0;S.misses=0;S.anim=[];S.hint=-1;S.guide=-1;S.flash.clear();
+function load(L){const gen=++S.gen;S.L=L;S.G=generate(PL[L-1]||L);applyTwist(S.G,L);S.gone=0;S.maxH=S.G.tw==="thin"?2:5;S.hearts=S.maxH;S.hints=3;S.done=false;S.moves=0;S.misses=0;S.anim=[];S.hint=-1;S.guide=-1;S.flash.clear();
  $("lvl").textContent="Level "+L+(S.G.tw?" · "+TW[S.G.tw][0]:"");$("hintN").textContent=S.hints;$("tip").textContent=tips();renderHearts();layout();if(!S.preview)store.set("current",L);
  if(S.G.tw){const seen=store.get("tw",{});if(!seen[S.G.tw]){seen[S.G.tw]=1;store.set("tw",seen);$("twH").textContent=TW[S.G.tw][0];$("twP").textContent=TW[S.G.tw][1];$("twist").classList.add("on")}}
  if(L===1)setTimeout(()=>{if(gen===S.gen&&S.L===1&&!S.moves)showHint(true)},1500)}
