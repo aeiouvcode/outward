@@ -106,6 +106,18 @@ for (let i = 0; i < 500; i++) { if (await c.ev(`document.getElementById('win').c
 await sleep(250);
 res.cases.win = {taps, winMs, sheet: await c.ev(`({h:document.getElementById('winH').textContent,p:document.getElementById('winP').textContent,stars:document.getElementById('stars').textContent,stored:JSON.stringify(localStorage)})`),
   state: await c.ev(ST), shot: await shot('02-win')};
+// The sheet must not claim a clean clear on a run that had a blocked or wasted tap. The copy, the
+// star count and the miss counter all have to agree; a screenshot pair cannot show this, the
+// state can.
+{
+  const w = res.cases.win;
+  const claimsClean = /not one wasted tap/.test(w.sheet.p);
+  const isClean = w.state.misses === 0 && w.state.hearts === 5;
+  const stars = await c.ev(`document.querySelectorAll('#stars svg').length`);
+  res.cases.win.consistency = {claimsClean, isClean, misses: w.state.misses, hearts: w.state.hearts, stars,
+    ok: claimsClean === isClean && (!claimsClean || stars === 3)};
+  if (!res.cases.win.consistency.ok) throw new Error('win sheet contradicts the run: ' + JSON.stringify(res.cases.win.consistency));
+}
 
 // 2. the next level
 await tapEl('#next'); await sleep(600);
