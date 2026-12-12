@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-90iWLu4V+8twAu5Q3qaVkBnSHWRGH5uBEdTxFlCxfYA=' 'self'; style-src 'sha256-x05ekXYo+/Tcu8vNnj7nrxJIDGjiRioAU0H5E1LhIKw='; img-src data: 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/rbcUS7zWN5hV3PaqLLseYL9GcVeGMjB+KF7GllWynY=' 'self'; style-src 'sha256-x05ekXYo+/Tcu8vNnj7nrxJIDGjiRioAU0H5E1LhIKw='; img-src data: 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#F3EBDD">
 <title>Outward</title>
@@ -72,7 +72,7 @@ footer{display:flex;gap:26px;justify-content:center;padding:4px 0 6px}
 <div class="card on" id="title"><div class="sheet"><canvas id="logo"></canvas><h1>Outward</h1><div class="sub">Untangle the board. One arrow at a time.</div><button class="btn cta" id="play">Play</button><div class="ghost" id="cont"></div></div></div>
 <div class="card" id="win"><div class="sheet"><h2 id="winH">Clear</h2><div class="stars" id="stars"></div><p id="winP"></p><button class="btn cta" id="next">Next level</button><button class="btn ghost" id="replay">Replay</button></div></div>
 <div class="card" id="twist"><div class="sheet"><div class="kick">New twist</div><h2 id="twH"></h2><p id="twP"></p><button class="btn cta" id="twGo">Play</button></div></div>
-<div class="card" id="lose"><div class="sheet"><h2>Too many blocked taps</h2><p>Nothing was lost but the read. Hold an arrow to see where it would go, then tap only what is free.</p><button class="btn cta" id="retry">Try again</button></div></div>
+<div class="card" id="lose"><div class="sheet"><h2>Blocked taps</h2><p>Arrows with something in their way cost a drop, and enough of them ended the run. Nothing else is lost. Hold an arrow to see its path, then tap the ones that can move.</p><button class="btn cta" id="retry">Try again</button></div></div>
 <script>
 (()=>{
 "use strict";
@@ -369,7 +369,7 @@ function tapArrow(i){const G=S.G,s=G.sn[i];if(S.done||!s||!s.alive)return;
     if(__frees.has(k))__alt=true}
    if(__alt){S.misses++;S.hearts--;if(navigator.vibrate)try{navigator.vibrate([8,30,8])}catch(e){}
     const __hv=S.hearts;setTimeout(()=>{if(gen!==S.gen)return;renderHearts();const __el=$("hearts").children[__hv];if(__el){__el.classList.add("pop");setTimeout(()=>__el.classList.remove("pop"),300)}},120);
-    if(S.hearts<=0){S.done=true;$("lose").classList.add("on")}}}
+    if(S.hearts<=0){S.done=true;$("lose").querySelector("h2").textContent=S.maxH+" blocked taps";$("lose").classList.add("on")}}}
   if(S.hint===i)S.hint=-1;if(S.guide===i)S.guide=-1;s.cells.forEach(c=>G.own[c]=-1);s.alive=false;s.moving=true;S.moves++;
   const h=s.cells[s.cells.length-1],x=h%G.C,y=(h/G.C)|0;const toEdge=s.dir===1?G.C-x:s.dir===3?x+1:s.dir===2?G.R-y:y+1;const total=toEdge+s.cells.length+1;
   S.anim.push({s,off:0,total,t0:performance.now(),dur:260+total*26});Snd.whoosh(s.cells.length);kick();
@@ -377,7 +377,7 @@ function tapArrow(i){const G=S.G,s=G.sn[i];if(S.done||!s||!s.alive)return;
  S.misses++;S.hearts--;s.red=true;s.bump={off:0,dist:Math.max(0,b.k-1)+.35,t0:performance.now(),dur:380+b.k*30};s.cool=performance.now()+s.bump.dur+60;S.flash.set(b.o,performance.now()+160+b.k*30+220);Snd.bump();
  if(navigator.vibrate)try{navigator.vibrate([16,40,16])}catch(e){}
  const hv=S.hearts;setTimeout(()=>{if(gen!==S.gen)return;renderHearts();const el=$("hearts").children[hv];if(el){el.classList.add("pop");setTimeout(()=>el.classList.remove("pop"),300)}},150+b.k*25);kick();
- if(S.hearts<=0){S.done=true;$("lose").classList.add("on")}}
+ if(S.hearts<=0){S.done=true;$("lose").querySelector("h2").textContent=S.maxH+" blocked taps";$("lose").classList.add("on")}}
 function win(){if(S.done)return;const G=S.G;if(!(S.moves>0&&G&&G.sn.every(q=>!q.alive))){console.error("win() without a cleared board");return}S.done=true;Snd.clear();const st=S.hearts>=S.maxH?3:S.hearts>=S.maxH-1?2:1;$("stars").innerHTML=[0,1,2].map(i=>STAR(i<st)).join("");const best=store.get("stars",{});best[S.L]=Math.max(best[S.L]||0,st);store.set("stars",best);
  $("winH").textContent=st===3?"Clean clear":"Clear";$("winP").textContent=S.misses?S.moves+" arrows, "+S.misses+" blocked":S.moves+" arrows, not one wasted tap";setTimeout(()=>$("win").classList.add("on"),250)}
 function arrowAt(px,py){const G=S.G;const fx=(px-ox)/cell,fy=(py-oy)/cell;let best=-1,bd=.8;const x0=Math.floor(fx),y0=Math.floor(fy);
