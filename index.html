@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6Cos58so3EpQVutfpXchui3LiruqYLs1gaxOt0iRXKs=' 'self'; style-src 'sha256-x05ekXYo+/Tcu8vNnj7nrxJIDGjiRioAU0H5E1LhIKw='; img-src data: 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YRLB5t9tgVTSNDrJ/AyfnsIpauegRMZqDrVDJNqI6MI=' 'self'; style-src 'sha256-x05ekXYo+/Tcu8vNnj7nrxJIDGjiRioAU0H5E1LhIKw='; img-src data: 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#F3EBDD">
 <title>Outward</title>
@@ -333,9 +333,6 @@ let raf=0;function loop(){raf=0;const now=performance.now();let busy=false;
  S.anim=S.anim.filter(a=>!a.fin);
  for(const s of S.G.sn){if(s.bump){const t=Math.min(1,(now-s.bump.t0)/s.bump.dur);const p=t<.45?Math.sin(t/.45*Math.PI/2):Math.cos((t-.45)/.55*Math.PI/2);s.bump.off=s.bump.dist*p;if(t>=1)s.bump=null;else busy=true}}
  for(const [k,v] of S.flash)if(now<v)busy=true;
- if(S.pending){const q=S.pending,p2=S.G&&S.G.sn[q.i];
-  if(!p2||!p2.alive||now-q.t>700)S.pending=null;
-  else if(!p2.moving&&!p2.bump){S.pending=null;tapArrow(q.i)}else busy=true}
  if(S.hint>=0)busy=true;draw();if(busy)raf=requestAnimationFrame(loop)}
 const kick=()=>{if(!raf)raf=requestAnimationFrame(loop)};
 function renderHearts(){$("hearts").innerHTML=Array.from({length:S.maxH},(_,i)=>i).map(i=>i<S.hearts?HEART:HEART.replace("<svg",'<svg class="lost"')).join("")}
@@ -351,12 +348,12 @@ function showHint(free){if(S.done)return;const r=removable();if(!r.length)return
  let best=r[0],bs=-1;const G=S.G;for(const i of r){const save=G.sn[i].cells.slice();save.forEach(c=>G.own[c]=-1);G.sn[i].alive=false;const n=removable().length;G.sn[i].alive=true;save.forEach(c=>G.own[c]=i);if(n>bs){bs=n;best=i}}
  S.hint=best;Snd.hint();kick()}
 function tapArrow(i){const G=S.G,s=G.sn[i];if(S.done||!s||!s.alive)return;
- if(s.cool&&performance.now()<s.cool)return; // one charged mistake per arrow per bump: a double tap replays through S.pending and would be charged twice
- if(s.moving||s.bump){if(!S.pending)S.pending={i,t:performance.now()};kick();return}
+ if(s.cool&&performance.now()<s.cool)return; // one response per arrow per bump: a second tap inside the window is swallowed, so one mistake costs one heart
+ if(s.moving||s.bump){s.cool=performance.now()+140;kick();return} // a tap that cannot act yet is swallowed, not queued
  const gen=S.gen;
- if(s.frozen){s.bump={off:0,dist:.18,t0:performance.now(),dur:260};Snd.tick();$("tip").textContent="Frozen. It thaws after "+Math.max(1,3-S.gone)+" more arrow"+(3-S.gone===1?"":"s")+" leave.";kick();return}
+ if(s.frozen){s.cool=performance.now()+320;s.bump={off:0,dist:.18,t0:performance.now(),dur:260};Snd.tick();$("tip").textContent="Frozen. It thaws after "+Math.max(1,3-S.gone)+" more arrow"+(3-S.gone===1?"":"s")+" leave.";kick();return}
  const b=blockerOf(G,i);
- if(!b&&s.shackle){s.shackle=false;S.flash.set(i,performance.now()+380);s.bump={off:0,dist:.3,t0:performance.now(),dur:300};Snd.tick();setTimeout(()=>Snd.tick(),90);if(S.hint===i)S.hint=-1;kick();return}
+ if(!b&&s.shackle){s.cool=performance.now()+360;s.shackle=false;S.flash.set(i,performance.now()+380);s.bump={off:0,dist:.3,t0:performance.now(),dur:300};Snd.tick();setTimeout(()=>Snd.tick(),90);if(S.hint===i)S.hint=-1;kick();return}
  if(!b){S.gone++;if(S.gone===3){let th=0;G.sn.forEach((q,k)=>{if(q.frozen){q.frozen=false;S.flash.set(k,performance.now()+420);th++}});if(th){setTimeout(()=>Snd.hint(),150);$("tip").textContent="The ice is gone."}}}
  if(!b){
   // The rule charges the mistake, not the board. A tap that frees nothing is only charged when
