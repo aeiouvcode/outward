@@ -68,6 +68,29 @@ The question was whether this game can express a mistake. It cannot, and the mea
 Both rule variants are built and unshipped on branches `decoy-rule` (sharp) and
 `decoy-rule-forgiving`. The critic rejected the rule and closed the thread.
 
+### The one fix that works: charge the mistake, not the board
+
+A free tap that frees nothing is charged ONLY when some other free arrow would have freed something
+at that moment. On the turns where every free arrow frees nothing, no choice avoids it, so the tap
+is free. Built on branch `waste-fair`, unshipped, measured with `tests/waste-rule.mjs`.
+
+**Levels a perfect player loses: 95 of 100 before, 0 of 100 after.** (The earlier figure of 90 of
+100 came from a different accounting - it counted five or more wasted taps as a loss where this
+instrument counts four - so the two agree in direction and differ only in the threshold.)
+
+Three players, one instrument, 100 levels, charges per level and levels lost:
+
+| player | charge the board | charge the mistake |
+|---|---|---|
+| perfect (always the arrow that frees most) | 3.93 / 95 lost | 0.00 / 0 lost |
+| good (errs on a quarter of taps) | 3.97 / 98 lost | 3.82 / 91 lost |
+| sloppy (always the longest free arrow) | 3.98 / 99 lost | 3.96 / 99 lost |
+
+Under the new rule the loss rate tracks how often the player errs rather than how often the board
+forces a dead tap: 1 percent of taps 0 levels lost, 2 percent 2, 5 percent 31, 10 percent 57,
+25 percent 89, 100 percent 99. A player may err on roughly one tap in fifty and never lose; one in
+twenty costs about a third of the levels.
+
 **The one direction with upside**, recorded as a design question and not a generator one: a
 different game needs a mechanic that can put an obstacle back, or a move that changes the board
 rather than only clearing it. Nothing in this ruleset can, so depth has to be bought by changing
