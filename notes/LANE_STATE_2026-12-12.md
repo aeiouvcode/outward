@@ -87,9 +87,28 @@ Three players, one instrument, 100 levels, charges per level and levels lost:
 | sloppy (always the longest free arrow) | 3.98 / 99 lost | 3.96 / 99 lost |
 
 Under the new rule the loss rate tracks how often the player errs rather than how often the board
-forces a dead tap: 1 percent of taps 0 levels lost, 2 percent 2, 5 percent 31, 10 percent 57,
-25 percent 89, 100 percent 99. A player may err on roughly one tap in fifty and never lose; one in
-twenty costs about a third of the levels.
+forces a dead tap. Levels lost out of 100, by how often the player takes the obvious move instead
+of the one that frees most, at three allowances:
+
+| errs on | 3 drops flat | 5 drops flat | the game's own ramp |
+|---|---|---|---|
+| 0% | 0 | 0 | 0 |
+| 1% | 0 | 0 | 0 |
+| 2% | 2 | 0 | 0 |
+| 5% | 31 | 7 | 4 |
+| 10% | 57 | 26 | 34 |
+| 25% | 89 | 73 | 83 |
+| 100% | 99 | 97 | 99 |
+
+The game had been ramping the allowance 3 / 4 / 5 by level. It is now five everywhere, two on the
+thin twist, so the one-in-twenty player loses 7 of 100 rather than 31.
+
+**Named defect, worth more than the rule it was found under: a profile name that asserts a property
+the profile does not have.** The three test players were called perfect, good and sloppy; the one
+called "good" erred on a quarter of its taps and lost 91 of 100 levels. The name did the reasoning
+- it read as "a good player" and the numbers stopped being looked at. They are now errs_0,
+errs_25, errs_100, named for what they measurably do. Same class as a fixture whose labels claim
+three distinct states and measure one: the label has to be a measurement, not an intention.
 
 **The one direction with upside**, recorded as a design question and not a generator one: a
 different game needs a mechanic that can put an obstacle back, or a move that changes the board
