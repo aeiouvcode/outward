@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mBLUzmpGXSBG7YsTyuwQH3DOYq/6V4DZ5YiXI4hXit0=' 'self'; style-src 'sha256-5dzhmPWrBlXeW7X1sq5qX6dbvpvETqIG+gZwdROjz24='; img-src data: 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3YHukmb6MccZQ8wPH9UT/c8tVHDftZ8zRXsP6T3cNZY=' 'self'; style-src 'sha256-5dzhmPWrBlXeW7X1sq5qX6dbvpvETqIG+gZwdROjz24='; img-src data: 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#F3EBDD">
 <title>Outward</title>
@@ -335,7 +335,22 @@ function tapArrow(i){const G=S.G,s=G.sn[i];if(S.done||!s||!s.alive)return;
  const b=blockerOf(G,i);
  if(!b&&s.shackle){s.shackle=false;S.flash.set(i,performance.now()+380);s.bump={off:0,dist:.3,t0:performance.now(),dur:300};Snd.tick();setTimeout(()=>Snd.tick(),90);if(S.hint===i)S.hint=-1;kick();return}
  if(!b){S.gone++;if(S.gone===3){let th=0;G.sn.forEach((q,k)=>{if(q.frozen){q.frozen=false;S.flash.set(k,performance.now()+420);th++}});if(th){setTimeout(()=>Snd.hint(),150);$("tip").textContent="The ice is gone."}}}
- if(!b){if(S.hint===i)S.hint=-1;if(S.guide===i)S.guide=-1;s.cells.forEach(c=>G.own[c]=-1);s.alive=false;s.moving=true;S.moves++;
+ if(!b){
+  // The rule charges the mistake, not the board. A tap that frees nothing is only charged when
+  // some other FREE arrow would have freed something at that moment - the player had a choice and
+  // took the wrong one. On the turns where every free arrow frees nothing, no choice can avoid it,
+  // so the tap is free; charging those was charging the board.
+  const __frees=new Set();
+  for(let k=0;k<G.sn.length;k++){const q=G.sn[k];if(!q.alive||q.frozen)continue;const __bb=blockerOf(G,k);if(__bb)__frees.add(__bb.o)}
+  if(!__frees.has(i)){
+   let __alt=false;
+   for(let k=0;k<G.sn.length&&!__alt;k++){if(k===i||!G.sn[k].alive||G.sn[k].frozen)continue;
+    if(blockerOf(G,k))continue;
+    if(__frees.has(k))__alt=true}
+   if(__alt){S.misses++;S.hearts--;if(navigator.vibrate)try{navigator.vibrate([8,30,8])}catch(e){}
+    const __hv=S.hearts;setTimeout(()=>{if(gen!==S.gen)return;renderHearts();const __el=$("hearts").children[__hv];if(__el){__el.classList.add("pop");setTimeout(()=>__el.classList.remove("pop"),300)}},120);
+    if(S.hearts<=0){S.done=true;setTimeout(()=>{if(gen===S.gen)$("lose").classList.add("on")},700)}}}
+  if(S.hint===i)S.hint=-1;if(S.guide===i)S.guide=-1;s.cells.forEach(c=>G.own[c]=-1);s.alive=false;s.moving=true;S.moves++;
   const h=s.cells[s.cells.length-1],x=h%G.C,y=(h/G.C)|0;const toEdge=s.dir===1?G.C-x:s.dir===3?x+1:s.dir===2?G.R-y:y+1;const total=toEdge+s.cells.length+1;
   S.anim.push({s,off:0,total,t0:performance.now(),dur:260+total*26});Snd.whoosh(s.cells.length);kick();
   if(!G.sn.some(q=>q.alive))setTimeout(()=>{if(gen===S.gen)win()},300+total*26);return}
