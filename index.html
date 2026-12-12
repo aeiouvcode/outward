@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fbTT2kLiJAbYTTpgpONnLfd16YxIVvVecNQ2A2EfmC8=' 'self'; style-src 'sha256-x05ekXYo+/Tcu8vNnj7nrxJIDGjiRioAU0H5E1LhIKw='; img-src data: 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fW5/40ay7dsKpWPu9ctZEGI8Mrcqv8eObLPWeEzC0UU=' 'self'; style-src 'sha256-x05ekXYo+/Tcu8vNnj7nrxJIDGjiRioAU0H5E1LhIKw='; img-src data: 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#F3EBDD">
 <title>Outward</title>
@@ -264,12 +264,19 @@ const S={L:1,G:null,hearts:3,hints:3,done:false,moves:0,misses:0,grid:false,anim
 // moving; capped, the hardest level still has about 1.4 device px of gap and is a read rather
 // than a scan. A bumped arrow (tapped while blocked) is a third state and never fades:
 // solid, heavier, darker, tail disc.
+// The cue has to survive the smallest cell the game draws, so each part of it is anchored in
+// device pixels instead of in fractions of a cell that shrink with the board. Measured on the
+// rendered page at 411x914 dpr 2.625: as it stood, the dash gap fell to 0.8 device px by level
+// 50 and to 0.56 arcmin, the blocked ink came within dE 7.8 of the free ink, and the free
+// arrow's extra weight was exactly zero from level 53 because the lift was a multiple of a dial
+// that had reached its cap. The dial still moves; it now has floors that the eye can use.
+const MIN_GAP=2,MIN_ON=3,MIX_MAX=.60,EXTRA_W=.6;   // device px, device px, mix cap, CSS px
 const camo=()=>Math.max(0,Math.min(.85,(S.L-8)/52));
-const freeLift=()=>.20*(1-camo()/.85);
+const freeLift=()=>Math.max(EXTRA_W/Math.max(1.5,cell*.14),.20*(1-camo()/.85));
 window.__camo=camo;window.__freeLift=freeLift; // instruments read the build's own dial, not a replica
 const BUMPED="#3B2E22";
-const blockedInk=()=>mixHex("#C0462F","#5B4535",camo());
-const blockedDash=()=>{const cm=camo(),on=cell*(.30-.08*cm),off=cell*(.22-.22*cm);return off<.30?null:[on,off]};
+const blockedInk=()=>mixHex("#C0462F","#5B4535",Math.min(MIX_MAX,camo()));
+const blockedDash=()=>{const cm=camo(),on=Math.max(MIN_ON/dpr,cell*(.30-.08*cm)),off=Math.max(MIN_GAP/dpr,cell*(.22-.22*cm));return off<.30?null:[on,off]};
 const mixHex=(a,b,t)=>{const p=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));const A=p(a),B=p(b);
  return "#"+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,"0")).join("")};
 window.__outward=S;
