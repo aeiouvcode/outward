@@ -1,5 +1,15 @@
 # The bumped arrow keeps its dash now
 
+**The cue in one paragraph.** The board's cue now makes one claim at every level: whether an arrow
+can be tapped is carried by the dash, and whether it has been tried is carried by the weight, the
+ink and the tail disc. Neither channel is ever turned off. As the camouflage dial rises the dash
+shortens and its gaps narrow and the ink walks toward the free ink, so the cue loses salience across
+the hundred levels - but it never loses existence: a 4 device px gap floor holds at the top of the
+curve and the history marks do not fade at all. What was wrong before was not the dial but the
+model: one string per arrow made "tried" and "stuck" the same axis, so a bumped arrow lost its dash
+and read as free, and a bumped arrow that later came free kept the dash and read as stuck. Two axes
+fix both directions. The four units below got there, each with the probe that measured it.
+
 The board defines three arrow states. The caption teaches two: solid means the path is clear,
 dashed means something is in the way. The third state, bumped (tapped while blocked), was drawn
 solid, so the first blocked tap deleted the only on-screen cue that the arrow was still blocked.
