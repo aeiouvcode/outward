@@ -54,6 +54,13 @@ fixed and blind to the build, and bending them to a rendering change is how the 
 1.000s in `DASH_READER_2026-12-11.md` happened. The third state is carried by weight, ink and the
 disc, and `tests/bump-dash.mjs` measures those directly.
 
+**Do not "fix" the 34/35 by editing the reader.** An instrument adjusted to agree with the build
+is no longer an instrument. 34/35 with the reason written down is the correct reading of this
+build; a reader bent to score 35/35 would be measuring its own rules instead of the pixels. If a
+future change genuinely wants a three-state read, the rule to add is "heavier than the board
+median wins over coverage", and it needs its own known-answer case in the self-test before it is
+used on a board - not an edit made to move a number up.
+
 ## Gates
 
 - `node tests/csp-hash.mjs` - script and style hashes match
