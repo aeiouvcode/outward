@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Clo+Xy+867xCyagy65z3mprM7wJom67TfGPLPp1FdCI=' 'self'; style-src 'sha256-x05ekXYo+/Tcu8vNnj7nrxJIDGjiRioAU0H5E1LhIKw='; img-src data: 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JhFioc2yG8AJDBwZa9c0Gorc4Gx8MsS5aXGBoqquSUs=' 'self'; style-src 'sha256-x05ekXYo+/Tcu8vNnj7nrxJIDGjiRioAU0H5E1LhIKw='; img-src data: 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#F3EBDD">
 <title>Outward</title>
@@ -277,9 +277,10 @@ const S={L:1,G:null,hearts:3,hints:3,done:false,moves:0,misses:0,grid:false,anim
 // goes away. The dial stops at 0.85 (level 53) rather than 1.00, because below about one
 // device pixel of gap the dash stops carrying any information while the parameter keeps
 // moving; capped, the hardest level still has about 1.4 device px of gap and is a read rather
-// than a scan. A bumped arrow (tapped while blocked) is a third state and never fades: it
-// keeps the blocked dash and adds the weight, the darker ink and the tail disc, so it reads
-// "you already tried this" and never as a free arrow.
+// than a scan. Reachability and history are two axes, not one: the dash says whether the path
+// is clear right now, and a bumped arrow (tapped while blocked) adds the weight, the darker ink
+// and the tail disc on top of whatever the dash says. It reads "you already tried this" without
+// ever claiming to be free when it is stuck, or stuck when it has become free.
 // The cue has to survive the smallest cell the game draws, so each part of it is anchored in
 // device pixels instead of in fractions of a cell that shrink with the board. Measured on the
 // rendered page at 411x914 dpr 2.625: as it stood, the dash gap fell to 0.8 device px by level
@@ -304,7 +305,7 @@ const cx=i=>ox+((i%S.G.C)+.5)*cell,cy=i=>oy+(((i/S.G.C)|0)+.5)*cell;
 function pathPts(s,off){// points along track (cells + exit ray) from off to off+len-1
  const G=S.G,n=s.cells.length,d=s.dir,h=s.cells[n-1];const P=k=>{if(k<=n-1){const a=Math.floor(k),b=Math.min(n-1,a+1),t=k-a;return[cx(s.cells[a])*(1-t)+cx(s.cells[b])*t,cy(s.cells[a])*(1-t)+cy(s.cells[b])*t]}const e=k-(n-1);return[cx(h)+DX[d]*e*cell,cy(h)+DY[d]*e*cell]};
  const pts=[P(off)];for(let k=Math.floor(off)+1;k<off+n-1;k++)pts.push(P(k));pts.push(P(off+n-1));return pts}
-function drawSnake(s,off,col,wide,st){const pts=pathPts(s,off);const bumped=st==="bumped";
+function drawSnake(s,off,col,wide,st,tried){const pts=pathPts(s,off);const bumped=!!tried;
  const base=Math.max(1.5,cell*.14),lw=Math.min(bumped?6:4.6,base*(bumped?1.8:st==="free"?1+freeLift():1));ctx.lineJoin="miter";ctx.lineCap="butt";
  const last=pts[pts.length-1],d=s.dir,ah=Math.min(cell*.32,10),aw=Math.min(cell*.25,7.5);const bx=last[0]-DX[d]*ah*.2,by=last[1]-DY[d]*ah*.2;
  const q=pts.slice();q[q.length-1]=[bx,by];
@@ -323,11 +324,11 @@ function draw(){const G=S.G;if(!G)return;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.c
  if(S.guide>=0&&G.sn[S.guide].alive){const s=G.sn[S.guide],h=s.cells[s.cells.length-1],b=blockerOf(G,S.guide);const len=b?b.k-.5:Math.max(G.C,G.R);ctx.setLineDash([cell*.25,cell*.22]);ctx.lineWidth=Math.max(1.2,cell*.08);ctx.strokeStyle=b?"#C0462F":"#3F93D6";ctx.beginPath();ctx.moveTo(cx(h),cy(h));ctx.lineTo(cx(h)+DX[s.dir]*len*cell,cy(h)+DY[s.dir]*len*cell);ctx.stroke();ctx.setLineDash([])}
  const now=performance.now();
  G.sn.forEach((s,i)=>{if(!s.alive||s.moving)return;const fl=S.flash.get(i);
-  const st=s.red?"bumped":blockerOf(G,i)?"blocked":"free";
-  let col=st==="bumped"?BUMPED:st==="blocked"?blockedInk():"#5B4535";if(fl&&now<fl)col="#9C7A5E";const off=s.bump?s.bump.off:0;
-  if(s.frozen&&!s.red)drawSnake(s,off,"#7FAECB","#DDEBF2",st);
-  else if(s.shackle&&!s.red&&i!==S.hint&&!(fl&&now<fl))drawSnake(s,off,"#B07A2A","#F3E3C4",st);
-  else drawSnake(s,off,i===S.hint?"#3F93D6":col,i===S.hint,st)});
+  const st=blockerOf(G,i)?"blocked":"free";
+  let col=s.red?BUMPED:st==="blocked"?blockedInk():"#5B4535";if(fl&&now<fl)col="#9C7A5E";const off=s.bump?s.bump.off:0;
+  if(s.frozen&&!s.red)drawSnake(s,off,"#7FAECB","#DDEBF2",st,s.red);
+  else if(s.shackle&&!s.red&&i!==S.hint&&!(fl&&now<fl))drawSnake(s,off,"#B07A2A","#F3E3C4",st,s.red);
+  else drawSnake(s,off,i===S.hint?"#3F93D6":col,i===S.hint,st,s.red)});
  for(const a of S.anim)drawSnake(a.s,a.off,"#5B4535",false,"free")}
 let raf=0;function loop(){raf=0;const now=performance.now();let busy=false;
  for(const a of S.anim){const t=Math.min(1,(now-a.t0)/a.dur);a.off=a.total*(t*t*(1.6-.6*t));if(t<1)busy=true;else a.fin=true}

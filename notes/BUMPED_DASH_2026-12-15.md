@@ -67,3 +67,44 @@ used on a board - not an edit made to move a number up.
 - `node tests/stale-callback-race.mjs` - 5/5 cases pass (race, control, hint, window, blocked)
 - `node tests/core-loop.mjs` - full loop passes, no console errors
 - `node tests/bump-dash.mjs` - 8/8 checks pass (was 6/8)
+
+## The other half: a bumped arrow that becomes free
+
+Gating the dash on reachability fixed one direction of the mistake and exposed the other. The
+old code derived one string per arrow, `s.red ? "bumped" : blocked ? "blocked" : "free"`, so
+"tried" and "stuck" were the same axis: the bumped arrow wore whatever the bumped state said and
+nothing about whether its path was clear. With the dash gated on not-free, a bumped arrow whose
+blocker later left kept the blocked dash and read as stuck while it was tappable.
+
+Reachability and history are two axes. The dash says whether the path is clear right now; the
+weight, the ink and the disc say the player already tried it. `drawSnake` takes `tried` as its own
+flag, `draw()` computes `st` from `blockerOf` alone, and colour, weight and disc come from `s.red`:
+
+| arrow | drawn as | reads as |
+|---|---|---|
+| free | solid ink | clear |
+| blocked | dashed rust, faded by the camo dial | stuck |
+| tried and still blocked | dashed, #3B2E22, 1.8x, tail disc | stuck, and you already tried it |
+| tried and now free | solid, #3B2E22, 1.8x, tail disc | clear, and you already tried it |
+
+`tests/bump-reach.mjs` is the probe: it finds an arrow blocked by exactly one arrow that can
+leave, taps the blocked one, then clears its blocker with a legal tap, and reads both states.
+
+| | before | after |
+|---|---|---|
+| tried, still blocked: coverage / gaps | 0.630 / 3 | 0.630 / 3 |
+| tried, now free: coverage / gaps | 0.630 / 3 (still dashed) | 1.000 / 0 |
+| tried, now free: stroke width | 12.00 | 12.42 (board median 7) |
+| tried, now free: core ink | (59,46,34) | (59,46,34) |
+| tried, now free: tail disc | 0.984 | 0.984 |
+| drops charged | 1 | 1 |
+
+The probe fails its "a bumped arrow that has become free is NOT drawn dashed" check before the
+change and passes 6/6 after it. `tests/bump-dash.mjs` still passes 8/8, so the still-blocked case
+is unchanged. `tests/cue-reader.mjs` stays at 3-class 34/35 for the reason above: a tried and
+stuck arrow reads as blocked by coverage, which is what the player should see.
+
+At the top of the dial (camo 1, level 60 and up) `blockedDash()` returns null, so a stuck arrow is
+drawn solid by design - the unaided-read end of the curve. There, tried and stuck and tried and
+free differ only by the disc and the ink, which is the same rule as everywhere else: the dash is
+the reachability cue and it is allowed to fade, the history marks are not.
