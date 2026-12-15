@@ -1,5 +1,9 @@
 # The blocked cue exists now, and the dial fades it to nothing
 
+> **Superseded in part, 2026-12-15.** The dial no longer fades the blocked cue to nothing:
+> it runs the whole curve and holds a 4 device px gap floor, so the cue degrades in salience
+> but never in existence. See `BUMPED_DASH_2026-12-15.md`.
+
 > **Corrected 2026-12-15.** The bumped row in the table below said "solid". A bumped
 > arrow is now drawn dashed like a blocked one, and carries the weight, the darker ink and
 > the disc on top of that. See `BUMPED_DASH_2026-12-15.md`.

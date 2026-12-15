@@ -104,12 +104,46 @@ change and passes 6/6 after it. `tests/bump-dash.mjs` still passes 8/8, so the s
 is unchanged. `tests/cue-reader.mjs` stays at 3-class 34/35 for the reason above: a tried and
 stuck arrow reads as blocked by coverage, which is what the player should see.
 
-At the top of the dial `blockedDash()` returns null, so a stuck arrow is drawn solid - the
-unaided-read end of the curve - and tried-and-stuck and tried-and-free differ only by the disc and
-the ink.
+**The hierarchy, decided 2026-12-15 (main): the dash is the state cue and the disc and the ink are
+the memory marks. The dial degrades the cue's salience, never its existence.** What you tried is
+memory and never fades; what is blocked is information the dial is allowed to make you work for,
+but it is never withheld outright.
 
-**This is deliberate, decided 2026-12-15 (main), and it is not a defect to be rediscovered.** The
-camo dial exists so that high camo withholds information; a bumped arrow keeping its dash there
-would be the dial failing at the one thing it does. The hierarchy is: the dash is the state cue and
-it is allowed to fade, the disc and the ink are the memory marks and they never do - what you tried
-is memory, what is blocked is information the board is allowed to withhold.
+That decision replaced an earlier one. Until 2026-12-15 the dial was capped at 0.85 so that "the
+hardest level still has about 1.4 device px of gap", and `blockedDash()` returned null below a
+third of a css pixel of gap, so the cue could end completely. Measured on the rendered page at
+412x915 dpr 2.625 (`tests/dash-gap.mjs`), the cap did not deliver its own floor: the rendered gap
+was 1.17 device px by level 53, the dial had stopped moving there, and 48 of the 100 levels shared
+one cue state. At that gap a coverage reader is at chance (blocked recall 13%, balanced accuracy
+0.53) and the eye sees a dotted texture rather than a dash.
+
+## The dial keeps moving and the gap keeps a floor
+
+- `camo()` runs the whole curve, `(S.L-8)/92`, so it reaches 1.00 at level 100 instead of
+  saturating at 0.85 by level 53. The dash shortens and the ink walks toward free ink across the
+  full game, so levels 53-100 are no longer one cue state.
+- `MIN_GAP` is 4 device px instead of 2, so the gap floor survives anti-aliasing at the top of the
+  dial. `blockedDash()` no longer returns null: the cue's existence is not on the dial.
+- `freeLift()` divides by the dial's full range instead of the old 0.85 cap.
+
+Measured after, same viewport and instrument:
+
+| level | camo | rendered gap, before | rendered gap, after | blocked coverage, before -> after | blocked read as blocked, before -> after |
+|---|---|---|---|---|---|
+| 8 | 0.00 | 7.04 px | 7.04 px | 0.656 -> 0.656 | 100% -> 100% |
+| 34 | 0.28 | 3.06 px | 4.93 px | 0.798 -> 0.796 | 100% -> 100% |
+| 45 | 0.40 | 1.50 px | 3.69 px | 0.873 -> 0.842 | 93% -> 100% |
+| 53 | 0.49 | 1.17 px | 3.00 px | 0.911 -> 0.806 | 13% -> 100% |
+| 60 | 0.57 | 1.17 px | 3.00 px | 0.909 -> 0.809 | 11% -> 100% |
+| 100 | 1.00 | 1.22 px | 3.01 px | 0.910 -> 0.785 | 11% -> 100% |
+
+Balanced accuracy of the coverage read across the curve: 1.00 / 1.00 / 0.84 / 0.53 / 0.56 / 0.46
+before, and 1.00 / 1.00 / 0.97 / 0.97 / 1.00 / 0.93 after. The 3-class score moves from 25/92,
+16/55 and 25/122 to 90/92, 54/55 and 119/122, because a tried and stuck arrow now reads as blocked
+by coverage and a tried and free arrow reads as free.
+
+One instrument note, because it cost a wrong number first: the coverage reader under-reports narrow
+gaps. It marks ink by distance from paper with a fixed threshold, and the anti-aliased fringe of a
+narrow gap counts as ink, so at the old cap it read 0.38 device px where the paper-relative reader
+in `tests/dash-gap.mjs` reads 1.17. Neither is the geometric gap (2.0 device px there). Use
+`tests/dash-gap.mjs` to argue about floors and `tests/cue-reader.mjs` to argue about reads.
