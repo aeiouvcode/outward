@@ -1,5 +1,9 @@
 # The blocked cue exists now, and the dial fades it to nothing
 
+> **Corrected 2026-12-15.** The bumped row in the table below said "solid". A bumped
+> arrow is now drawn dashed like a blocked one, and carries the weight, the darker ink and
+> the disc on top of that. See `BUMPED_DASH_2026-12-15.md`.
+
 Decided by main 2026-12-11 22:37: option 2. Blocked arrows are drawn as blocked, and the
 camouflage dial fades that cue across the curve instead of moving a dash that was never the
 cue. The instruction on level 1 ("Tap an arrow with a clear path") is now true: the board

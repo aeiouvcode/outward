@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/rbcUS7zWN5hV3PaqLLseYL9GcVeGMjB+KF7GllWynY=' 'self'; style-src 'sha256-x05ekXYo+/Tcu8vNnj7nrxJIDGjiRioAU0H5E1LhIKw='; img-src data: 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Clo+Xy+867xCyagy65z3mprM7wJom67TfGPLPp1FdCI=' 'self'; style-src 'sha256-x05ekXYo+/Tcu8vNnj7nrxJIDGjiRioAU0H5E1LhIKw='; img-src data: 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#F3EBDD">
 <title>Outward</title>
@@ -277,8 +277,9 @@ const S={L:1,G:null,hearts:3,hints:3,done:false,moves:0,misses:0,grid:false,anim
 // goes away. The dial stops at 0.85 (level 53) rather than 1.00, because below about one
 // device pixel of gap the dash stops carrying any information while the parameter keeps
 // moving; capped, the hardest level still has about 1.4 device px of gap and is a read rather
-// than a scan. A bumped arrow (tapped while blocked) is a third state and never fades:
-// solid, heavier, darker, tail disc.
+// than a scan. A bumped arrow (tapped while blocked) is a third state and never fades: it
+// keeps the blocked dash and adds the weight, the darker ink and the tail disc, so it reads
+// "you already tried this" and never as a free arrow.
 // The cue has to survive the smallest cell the game draws, so each part of it is anchored in
 // device pixels instead of in fractions of a cell that shrink with the board. Measured on the
 // rendered page at 411x914 dpr 2.625: as it stood, the dash gap fell to 0.8 device px by level
@@ -311,7 +312,7 @@ function drawSnake(s,off,col,wide,st){const pts=pathPts(s,off);const bumped=st==
  const head=(c,grow)=>{const tx=last[0]+DX[d]*(ah+grow),ty=last[1]+DY[d]*(ah+grow),px=-DY[d],py=DX[d],b2x=last[0]-DX[d]*(ah*.25+grow*.4),b2y=last[1]-DY[d]*(ah*.25+grow*.4);
   ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(b2x+px*(aw+grow),b2y+py*(aw+grow));ctx.lineTo(b2x-px*(aw+grow),b2y-py*(aw+grow));ctx.closePath();ctx.fill()};
  if(wide){const wc=wide===true?"#FFFDF8":wide;stroke(wc,lw+Math.min(9,cell*.3));head(wc,Math.min(4,cell*.12))}
- const dsh=st==="blocked"?blockedDash():null;
+ const dsh=st==="free"?null:blockedDash();
  if(dsh)ctx.setLineDash(dsh);
  stroke(col,lw);ctx.setLineDash([]);
  head(col,0);
