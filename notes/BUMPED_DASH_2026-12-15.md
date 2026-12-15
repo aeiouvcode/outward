@@ -147,3 +147,47 @@ gaps. It marks ink by distance from paper with a fixed threshold, and the anti-a
 narrow gap counts as ink, so at the old cap it read 0.38 device px where the paper-relative reader
 in `tests/dash-gap.mjs` reads 1.17. Neither is the geometric gap (2.0 device px there). Use
 `tests/dash-gap.mjs` to argue about floors and `tests/cue-reader.mjs` to argue about reads.
+
+## The colour keeps walking too: MIX_MAX 0.60 -> 1.00, and what falsifies it
+
+The ink walks from #C0462F toward the free ink #5B4535 as camo rises, capped at MIX_MAX. With the
+dial now running the whole curve, the old cap at 0.60 meant the colour stopped moving at camo 0.60
+(level 63) and levels 63-100 shared one colour while the dash kept shortening.
+
+Two hypotheses were stated before measuring, because "did the ink move" is the null test and
+separates neither:
+
+- **H1** the colour can walk the whole curve and the cue stays readable, because the dash carries
+  the distinction once the colour has nothing left to say;
+- **H2** the cap is doing real work by keeping the ink above a legibility floor, and walking it
+  all the way makes a blocked arrow indistinguishable from a free one.
+
+`tests/ink-walk.mjs` measures, per level: the build's own blocked ink (`window.__ink`), its WCAG
+contrast against free ink and against paper, the rendered core ink of blocked and free arrows, and
+whether the dash alone still separates blocked from free.
+
+| level | camo | ink, MIX 0.60 | vs free | vs paper | ink, MIX 1.00 | vs free | vs paper | dash separates |
+|---|---|---|---|---|---|---|---|---|
+| 8 | 0.00 | #c0462f | 1.77 | 4.27 | #c0462f | 1.77 | 4.27 | 100% |
+| 34 | 0.28 | #a34631 | 1.48 | 5.10 | #a34631 | 1.48 | 5.10 | 100% |
+| 53 | 0.49 | #8f4632 | 1.32 | 5.74 | #8f4632 | 1.32 | 5.74 | 100% |
+| 63 | 0.60 | #844533 | 1.23 | 6.16 | #844533 | 1.23 | 6.16 | 100% |
+| 80 | 0.78 | #834533 | 1.22 | 6.19 | #714534 | 1.11 | 6.81 | 100% |
+| 100 | 1.00 | #834533 | 1.22 | 6.19 | #5b4535 | 1.00 | 7.56 | 100% |
+
+**H2 is falsified in its stated form.** There is no legibility floor at risk: as the ink walks it
+gets *more* legible against the paper, 4.27:1 to 7.56:1, and the dash separates blocked from free
+at 100% at every level in both builds. **H1 holds.** At the top of the curve the blocked ink is
+exactly the free ink and the only signal left is the dash - which is what "degrade the cue's
+salience, never its existence" asks for.
+
+What the cap was actually doing, and what is lost with it: colour *redundancy*. At MIX 0.60 a
+blocked arrow says "blocked" twice, in colour and in dash; at MIX 1.00 it says it once, in dash.
+That is a real trade and it is recorded here rather than argued away. It is not a legibility
+floor, so it did not survive as the reason to keep the cap.
+
+Read at the top with the colour converged: balanced accuracy 0.93 at level 100, blocked arrows read
+as blocked 106 of 106, 3-class 119 of 122 - unchanged from the capped build. The frames in
+`/downloads/outward-zoom-L100-mix100.png` (all one ink, dash carrying the difference) and
+`/downloads/outward-zoom-L100-blocked.png` (capped, colour carrying part of it) are the same crop
+of the same arrow.
