@@ -104,7 +104,12 @@ change and passes 6/6 after it. `tests/bump-dash.mjs` still passes 8/8, so the s
 is unchanged. `tests/cue-reader.mjs` stays at 3-class 34/35 for the reason above: a tried and
 stuck arrow reads as blocked by coverage, which is what the player should see.
 
-At the top of the dial (camo 1, level 60 and up) `blockedDash()` returns null, so a stuck arrow is
-drawn solid by design - the unaided-read end of the curve. There, tried and stuck and tried and
-free differ only by the disc and the ink, which is the same rule as everywhere else: the dash is
-the reachability cue and it is allowed to fade, the history marks are not.
+At the top of the dial `blockedDash()` returns null, so a stuck arrow is drawn solid - the
+unaided-read end of the curve - and tried-and-stuck and tried-and-free differ only by the disc and
+the ink.
+
+**This is deliberate, decided 2026-12-15 (main), and it is not a defect to be rediscovered.** The
+camo dial exists so that high camo withholds information; a bumped arrow keeping its dash there
+would be the dial failing at the one thing it does. The hierarchy is: the dash is the state cue and
+it is allowed to fade, the disc and the ink are the memory marks and they never do - what you tried
+is memory, what is blocked is information the board is allowed to withhold.
