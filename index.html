@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/rbcUS7zWN5hV3PaqLLseYL9GcVeGMjB+KF7GllWynY=' 'self'; style-src 'sha256-l6BpG0SWKjRQadiwiSggUqWiimrd2MXpDq0qD3F7jps='; img-src data: 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/rbcUS7zWN5hV3PaqLLseYL9GcVeGMjB+KF7GllWynY=' 'self'; style-src 'sha256-hn7HWzZegZ1eupmcQagWmJJla8+/92Kzxkh4sD7J7Aw='; img-src data: 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#F3EBDD">
 <title>Outward</title>
@@ -12,12 +12,12 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <script src="pwa.js" defer></script>
 <style>
-:root{--paper:#F3EBDD;--ink:#4c3a2d;--soft:#B9A68F;--rust:#C0462F;--teal:#3F93D6;--ochre:#A8742A}
+:root{--paper:#F3EBDD;--ink:#48372b;--soft:#B9A68F;--rust:#C0462F;--teal:#3F93D6;--ochre:#A8742A}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
 #app{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;padding:max(10px,env(safe-area-inset-top)) 12px max(14px,env(safe-area-inset-bottom))}
 header{width:100%;max-width:620px;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;height:44px;border-bottom:1px solid rgba(91,69,53,.12)}
-.lvl{text-align:center;font:600 16px/1 system-ui,sans-serif;color:#8F5E20;letter-spacing:.02em}
+.lvl{text-align:center;font:600 16px/1 system-ui,sans-serif;color:#513512;letter-spacing:.02em}
 .btn{appearance:none;border:0;background:transparent;color:var(--ink);font:inherit;cursor:pointer;padding:0}
 .ic{width:40px;height:40px;display:grid;place-items:center;border-radius:12px}
 .ic svg{width:21px;height:21px;fill:none;stroke:var(--ink);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -41,15 +41,15 @@ footer{display:flex;gap:26px;justify-content:center;padding:4px 0 6px}
 .card.on{opacity:1;pointer-events:auto}
 .sheet{width:min(320px,86vw);padding:28px 24px 22px;border-radius:24px;background:#FBF6EE;box-shadow:0 20px 50px rgba(91,69,53,.18),0 2px 0 rgba(91,69,53,.12);text-align:center;transform:translateY(10px);transition:transform .45s cubic-bezier(.2,1.2,.4,1)}
 .card.on .sheet{transform:none}
-.kick{font:600 12px/1 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#2F6F9B;margin-bottom:10px}
+.kick{font:600 12px/1 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#1A3E57;margin-bottom:10px}
 .sheet h2{margin:0 0 6px;font:500 30px/1.1 ui-serif,Georgia,serif}
-.sheet p{margin:0 0 18px;color:#6B5844}
+.sheet p{margin:0 0 18px;color:#46392C}
 .cta{display:block;width:100%;padding:14px;border-radius:16px;background:var(--ink);color:#FBF6EE;font-weight:600;box-shadow:0 3px 0 #3b2c21}
 .cta:active{transform:translateY(2px);box-shadow:0 1px 0 #3b2c21}
-.ghost{display:block;width:100%;margin-top:10px;padding:10px;color:#6B5844;font-size:14px}
+.ghost{display:block;width:100%;margin-top:10px;padding:10px;color:#46392C;font-size:14px}
 #title .sheet{background:transparent;box-shadow:none}
 #title h1{margin:14px 0 0;font:400 56px/1 ui-serif,Georgia,serif;letter-spacing:-.02em}
-#title .sub{margin:10px 0 30px;color:#6B5844}
+#title .sub{margin:10px 0 30px;color:#46392C}
 #logo{width:120px;height:120px}
 .stars{display:flex;justify-content:center;gap:10px;margin:4px 0 16px}.stars svg{width:22px;height:22px}
 </style>
