@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/rbcUS7zWN5hV3PaqLLseYL9GcVeGMjB+KF7GllWynY=' 'self'; style-src 'sha256-V4tBgVTfwqRM47UyhTVdWaFP9vakGrTZAwpxQOEvl1A='; img-src data: 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/rbcUS7zWN5hV3PaqLLseYL9GcVeGMjB+KF7GllWynY=' 'self'; style-src 'sha256-tYcqWN3VtwHmw8QLTiwrugnMwRqv6gIlmp2OrpSkgR8='; img-src data: 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#F3EBDD">
 <title>Outward</title>
@@ -64,6 +64,11 @@ button:focus-visible {
 	outline-offset: -4px;
 	box-shadow: 0 0 0 2px #000000;
 }
+/* A card that is not .on sits under the game canvas, so its controls are painted over
+   and no ring can show through. Take them out of the tab order in the state the page
+   already uses for "this card is showing": its own .on class. Nothing visible changes -
+   the canvas is already opaque over them, and when a card is .on nothing is hidden. */
+.card:not(.on) .sheet{visibility:hidden}
 </style>
 </head>
 <body>
