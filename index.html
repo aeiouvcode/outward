@@ -53,6 +53,17 @@ footer{display:flex;gap:26px;justify-content:center;padding:4px 0 6px}
 #logo{width:120px;height:120px}
 .stars{display:flex;justify-content:center;gap:10px;margin:4px 0 16px}.stars svg{width:22px;height:22px}
 small,sup,sub,kbd,code{font-size:13px}
+
+/* Icon buttons with no visible focus. Two-tone on purpose: an outline alone disappears on either a
+   dark or a light ground, and an outset ring within a few pixels of the viewport edge is clipped
+   away entirely (that is what made nightnet's default ring invisible). An inset light ring plus a
+   dark outer shadow means one of the two always has the ground beaten, and the inset half is inside
+   the box so no edge can clip it. */
+button:focus-visible {
+	outline: 2px solid #ffffff;
+	outline-offset: -4px;
+	box-shadow: 0 0 0 2px #000000;
+}
 </style>
 </head>
 <body>
